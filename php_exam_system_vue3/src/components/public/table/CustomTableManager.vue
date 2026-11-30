@@ -43,8 +43,10 @@
   </el-table>
 
   <el-row style="width:98%;margin: 1%;">
-    <el-button type="primary" @click="selectAll">全选</el-button>
-    <el-button type="primary" @click="clearSelection">取消选中行</el-button>
+    <template v-if="hasBatchActionButton">
+      <el-button type="primary" @click="selectAll">全选</el-button>
+      <el-button type="primary" @click="clearSelection">取消选中行</el-button>
+    </template>
     <slot name="batchActionButton" :selectedRows="selectedRows" :refreshTable="refreshTableData"></slot>
 
     <div :style="{
@@ -95,6 +97,7 @@ const showOperationColumn = computed(() => {
       hasOperationSlot.value
   );
 });
+const hasBatchActionButton = computed(() => !!slots.batchActionButton)
 // 监听排序变更
 const handleSortChange = (sortInfo: { prop: string, order: 'ascending' | 'descending' | null }) => {
   if (sortInfo.order) {
