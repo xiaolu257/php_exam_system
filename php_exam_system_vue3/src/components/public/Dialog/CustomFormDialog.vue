@@ -6,21 +6,25 @@
   <el-dialog v-model="dialogVisible" :title="dialogConfig.title" :width="dialogConfig.width ?? 400" align-center
              append-to-body center destroy-on-close>
     <el-row align="middle" justify="center">
-      <BaseForm :form-config="dialogConfig.formConfig" :on-cancel="closeDialog"
-                :submitAction="submitAction"
-                :width="dialogConfig.width"></BaseForm>
+      <CustomForm :form-config="dialogConfig.formConfig"
+                  :width="400">
+        <template v-slot:footerButtons="{formData, resetForm,updateInitData}">
+          <slot name="footerButtons" :formData="formData" :resetForm="resetForm"
+                :updateInitData="updateInitData" :closeDialog="closeDialog"></slot>
+        </template>
+      </CustomForm>
     </el-row>
   </el-dialog>
 </template>
 
 <script lang="ts" setup>
 import {ref} from 'vue';
-import BaseForm from "@/components/public/form/BaseForm.vue";
-import type {DialogConfig} from "@/components/public/form/formTypes";
+import type {CustomDialogConfig} from "@/components/public/form/formTypes";
+import CustomForm from "@/components/public/form/CustomForm.vue"; // 定义 Props 的接口
 
 // 定义 Props 的接口
 interface Props {
-  dialogConfig: DialogConfig
+  dialogConfig: CustomDialogConfig;
 }
 
 // 接收父组件传递的 props
@@ -37,13 +41,5 @@ const openDialog = () => {
 const closeDialog = () => {
   dialogVisible.value = false;
 };
-const submitAction = (data: Record<string, any>, onSuccess: () => void) => {
-  const newOnSuccess = props.dialogConfig.closeDialogAfterSuccess ? () => {
-    closeDialog();
-    onSuccess();
-  } : onSuccess;
-  props.dialogConfig.submitAction(data, newOnSuccess);
-}
-
 </script>
 

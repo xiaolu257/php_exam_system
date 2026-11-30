@@ -641,4 +641,31 @@ class ExamPaperController
             'revokedUserCount'         => $revokedUserCount,
         ]);
     }
+
+    #[PutMapping('change-exam-password')]
+    #[Permission('examPaper:changeExamPassword', '管理员修改本人发布的试卷的准考密码')]
+    #[Scene(ExamPaperRequest::SCENE_CHANGE_PASSWORD)]
+    public function changeExamPassword(ExamPaperRequest  $request,
+                                       ResponseInterface $response): \Psr\Http\Message\ResponseInterface
+    {
+        $validatedData = $request->validated();
+
+        $examPaperId = $validatedData['id'];
+        $newPassword = $validatedData['newPassword'];
+        $userId = $this->middlewareContext->getUserId();
+
+        $examPaper = ExamPaper::query()->where('id', $examPaperId)->first();
+
+        if (empty($examPaper)) {
+            return $response->json(['message' => '未找到相关考试信息'])->withStatus(404);
+        }
+
+        if ($examPaper->publisher_id !== $userId) {
+            return $response->json(['message' => '非试卷发布者无法修改准考密码'])->withStatus(403);
+        }
+
+        $examPaper->admission_password_hash = password_hash($newPassword, PASSWORD_DEFAULT);
+        $examPaper->save();
+        return $response->json(['msg' => '修改准考密码成功']);
+    }
 }

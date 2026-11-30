@@ -22,6 +22,7 @@ class ExamPaperRequest extends FormRequest
     public const SCENE_CHANGE_EXAM_ADMISSION = 'changeExamAdmission';
     public const SCENE_ONLY_ID = 'onlyId';
     public const SCENE_GET_MY_EXAM_PAPERS = 'getMyExamPapers';
+    public const SCENE_CHANGE_PASSWORD = 'changePassword';
 
 
     public function authorize(): bool
@@ -113,6 +114,11 @@ class ExamPaperRequest extends FormRequest
             'answers.short_answer_questions.*.id'     => 'required|integer:strict|gt:0',
             'answers.short_answer_questions.*.answer' => 'present|string|max:1000',
             //""为未作答
+        ],
+        self::SCENE_CHANGE_PASSWORD   => [
+            'id'              => 'required|integer:strict|gt:0',
+            'newPassword'     => 'required|string|min:6|max:20',
+            'confirmPassword' => 'required|string|min:6|max:20|same:newPassword',
         ],
     ];
 

@@ -4,8 +4,11 @@
                     :table-config="tableConfig">
     <template v-slot:operationButton="{row}">
       <el-button size="small" type="success" @click="previewExamPaper(row.id)">预览</el-button>
-      <!--      <el-button size="small" type="success" @click="previewExamPaper(row.id)">考试资格</el-button>-->
-      <BaseFormDialog :dialog-config="dialogConfig"/>
+      <CustomFormDialog :dialog-config="dialogConfig">
+        <template v-slot:footerButtons="{formData,closeDialog}">
+          <el-button type="success" @click="changeExamPassword({id:row.id,...formData},closeDialog)">确认</el-button>
+        </template>
+      </CustomFormDialog>
       <ExamAdmissions :exam-paper-id="row.id"></ExamAdmissions>
     </template>
   </BaseTableManager>
@@ -15,15 +18,19 @@
 import type {BaseTableConfig} from "@/components/public/table/tableTypes";
 import {TextTableColumn} from "@/components/public/table/tableTypes";
 import {FormInputConfigFactory} from "@/utils/formInputConfig";
-import type {AddDialogConfig, DialogConfig, TableColumnEditDialogConfig} from "@/components/public/form/formTypes";
+import type {
+  AddDialogConfig,
+  CustomDialogConfig,
+  TableColumnEditDialogConfig
+} from "@/components/public/form/formTypes";
 import {TableCrudFactory} from "@/utils/tableCrudFactory";
 import {FormNumberInputConfigFactory} from "@/utils/formNumberInputConfig";
 import {FormDatePickerConfigFactory} from "@/utils/formDatePickerConfig";
-import {addItem} from "@/api/utils/baseAPI";
+import {addItem, updateItem} from "@/api/utils/baseAPI";
 import router from "@/router";
 import BaseTableManager from "@/components/public/table/BaseTableManager.vue";
 import {adminAccountRules} from "@/utils/formCheckRules";
-import BaseFormDialog from "@/components/public/dialog/BaseFormDialog.vue";
+import CustomFormDialog from "@/components/public/dialog/CustomFormDialog.vue";
 import ExamAdmissions from "@/components/custom/ExamAdmissions.vue";
 
 
@@ -80,7 +87,7 @@ const editDialogConfig: TableColumnEditDialogConfig = {
   },
   submitAction: ExamPaperCRUDStandardCRUD.updateItem
 };
-const dialogConfig: DialogConfig = {
+const dialogConfig: CustomDialogConfig = {
   buttonText: '准考密码',
   buttonSize: 'small',
   title: '修改准考密码',
@@ -90,17 +97,6 @@ const dialogConfig: DialogConfig = {
     FormInputConfigFactory.createEditablePasswordInput(
         'confirmPassword', '确认准考密码', 'confirmPassword', true, adminAccountRules.password),
   ],
-  submitAction: (data: Record<string, any>, callback: () => void) => {
-    const {exam_time, ...rest} = data;
-
-    const payload = {
-      ...rest,
-      start_time: exam_time[0],
-      end_time: exam_time[1],
-    };
-
-    addItem('exam-paper', payload, callback);
-  }
 };
 const tableConfig: BaseTableConfig = {
   operationWidth: 360,
@@ -122,6 +118,9 @@ const tableConfig: BaseTableConfig = {
 };
 const previewExamPaper = (examPaperId: number) => {
   router.push(`/exam/${examPaperId}/preview`)
+}
+const changeExamPassword = (data: Record<string, any>, callback: () => void) => {
+  updateItem('exam-paper/change-exam-password', data, callback);
 }
 </script>
 

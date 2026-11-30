@@ -1,13 +1,11 @@
 import {AbstractFormConfigItem} from "@/utils/formInputConfig";
 
-export interface DialogConfig {
+export interface CustomDialogConfig {
     buttonText?: string;
     buttonSize?: "large" | "default" | "small";
     buttonType?: "default" | "primary" | "success" | "warning" | "danger" | "info" | "" | "text"
     title: string;
     formConfig: AbstractFormConfigItem[];
-    submitAction: (data: Record<string, any>, callback: () => void) => void;
-    closeDialogAfterSuccess?: boolean;
     width?: number;
 }
 
