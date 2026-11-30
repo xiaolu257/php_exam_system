@@ -23,6 +23,7 @@ class ExamPaperRequest extends FormRequest
     public const SCENE_ONLY_ID = 'onlyId';
     public const SCENE_GET_MY_EXAM_PAPERS = 'getMyExamPapers';
     public const SCENE_CHANGE_PASSWORD = 'changePassword';
+    public const SCENE_ADMIT_EXAM_BY_PASSWORD = 'admitExamByPassword';
 
 
     public function authorize(): bool
@@ -93,11 +94,11 @@ class ExamPaperRequest extends FormRequest
             'max_attempts' => 'integer:strict|gt:0',
         ],
 
-        self::SCENE_DELETE            => [
+        self::SCENE_DELETE                 => [
             'ids'   => 'required|array',
             'ids.*' => 'integer:strict|gt:0',
         ],
-        self::SCENE_SUBMIT_EXAM_PAPER => [
+        self::SCENE_SUBMIT_EXAM_PAPER      => [
             'answers.single_questions'                => 'present|array',
             'answers.single_questions.*.id'           => 'required|integer:strict|gt:0',
             //single_questions.*.answer,  ""为未作答
@@ -115,10 +116,14 @@ class ExamPaperRequest extends FormRequest
             'answers.short_answer_questions.*.answer' => 'present|string|max:1000',
             //""为未作答
         ],
-        self::SCENE_CHANGE_PASSWORD   => [
+        self::SCENE_CHANGE_PASSWORD        => [
             'id'              => 'required|integer:strict|gt:0',
             'newPassword'     => 'required|string|min:6|max:20',
             'confirmPassword' => 'required|string|min:6|max:20|same:newPassword',
+        ],
+        self::SCENE_ADMIT_EXAM_BY_PASSWORD => [
+            'exam_paper_id'      => 'required|integer:strict|gt:0',
+            'admission_password' => 'required|string|min:6|max:20',
         ],
     ];
 

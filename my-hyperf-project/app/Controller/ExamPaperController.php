@@ -668,4 +668,39 @@ class ExamPaperController
         $examPaper->save();
         return $response->json(['msg' => '修改准考密码成功']);
     }
+
+    #[PostMapping('admit-exam-by-password')]
+    #[Permission('examPaper:admitExamByPassword', '学生通过准考密码获取考试资格')]
+    #[Scene(ExamPaperRequest::SCENE_ADMIT_EXAM_BY_PASSWORD)]
+    public function admitExamByPassword(ExamPaperRequest  $request,
+                                        ResponseInterface $response): \Psr\Http\Message\ResponseInterface
+    {
+        $validatedData = $request->validated();
+
+        $userId = $this->middlewareContext->getUserId();
+        $examPaperId = $validatedData['exam_paper_id'];
+        $admissionPassword = $validatedData['admission_password'];
+
+        $examPaper = ExamPaper::query()->where('id', $examPaperId)->first();
+
+        if (empty($examPaper)) {
+            return $response->json(['message' => '未找到相关考试信息'])->withStatus(404);
+        }
+        if (!password_verify($admissionPassword, $examPaper->admission_password_hash)) {
+            return $response->json(['msg' => '准考密码错误，请重试！'])->withStatus(403);
+        }
+        $examAdmission = ExamAdmission::query()
+                                      ->where('exam_paper_id', $examPaperId)
+                                      ->where('user_id', $userId)
+                                      ->first();
+        if (!empty($examAdmission)) {
+            return $response->json(['msg' => '已参与该考试，无法重复参加！'])->withStatus(409);
+        }
+        $examAdmission = new ExamAdmission();
+        $examAdmission->exam_paper_id = $examPaperId;
+        $examAdmission->user_id = $userId;
+        $examAdmission->admission_method = 'password';//密码授权，与手动授权manual不同
+        $examAdmission->save();
+        return $response->json(['msg' => '新增考试成功！(获取考试参与资格)']);
+    }
 }

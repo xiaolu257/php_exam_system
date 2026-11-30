@@ -1,9 +1,19 @@
 <template>
-  <BaseTableManager :table-config="tableConfig">
+  <CustomTableManager :table-config="tableConfig">
+    <template v-slot:leftTopOperationButton="{refreshTable}">
+      <div style="margin-right: 10px">
+        <CustomFormDialog :dialog-config="addExamDialogConfig">
+          <template v-slot:footerButtons="{formData,closeDialog}">
+            <el-button type="success" @click="admitExamByPassword(formData,closeDialog,refreshTable)">确认
+            </el-button>
+          </template>
+        </CustomFormDialog>
+      </div>
+    </template>
     <template v-slot:operationButton="{row}">
       <el-button size="small" type="success" @click="startExamPaper(row.id)">考试</el-button>
     </template>
-  </BaseTableManager>
+  </CustomTableManager>
 </template>
 
 <script lang="ts" setup>
@@ -11,7 +21,12 @@ import type {BaseTableConfig} from "@/components/public/table/tableTypes";
 import {TextTableColumn} from "@/components/public/table/tableTypes";
 import {TableCrudFactory} from "@/utils/tableCrudFactory";
 import router from "@/router";
-import BaseTableManager from "@/components/public/table/BaseTableManager.vue";
+import CustomTableManager from "@/components/public/table/CustomTableManager.vue";
+import {FormInputConfigFactory} from "@/utils/formInputConfig";
+import {FormNumberInputConfigFactory} from "@/utils/formNumberInputConfig";
+import CustomFormDialog from "@/components/public/dialog/CustomFormDialog.vue";
+import type {CustomDialogConfig} from "@/components/public/form/formTypes";
+import {addItem} from "@/api/utils/baseAPI";
 
 const tableConfig: BaseTableConfig = {
   getOnePageData: TableCrudFactory.createGetOnePageData('exam-paper/getMyExam'),
@@ -29,6 +44,23 @@ const tableConfig: BaseTableConfig = {
     new TextTableColumn(180, 'updated_at', '更新时间', true, false)
   ]
 };
+
+const addExamDialogConfig: CustomDialogConfig = {
+  buttonText: '新增',
+  title: '新增考试',
+  formConfig: [
+    FormNumberInputConfigFactory.createEditableIntegerInput('exam_paper_id', '试卷ID', 'examPaperId'),
+    FormInputConfigFactory.createEditableTextInput('admission_password', '准考密码', 'admissionPassword'),
+  ],
+}
+
+const admitExamByPassword = (data: Record<string, any>, closeDialog: () => void, refreshTable: () => void) => {
+  addItem('exam-paper/admit-exam-by-password', data, () => {
+    closeDialog();
+    refreshTable();
+  })
+}
+
 const startExamPaper = (examPaperId: number) => {
   router.push(`/exam/${examPaperId}/before`)
 }
