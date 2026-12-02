@@ -34,14 +34,14 @@
     <el-table-column v-if="showOperationColumn" align="center" fixed="right" label="操作"
                      :width="tableConfig.operationWidth||200">
       <template #default="{row}">
-        <slot name="operationButton" :row="row" :refreshTable="refreshTableData"></slot>
         <BaseEditFormDialog v-if="tableColumnEditDialogConfig"
                             :edit-dialog-config="createTableColumnEditDialogConfig(row)"
         />
+        <slot name="operationButton" :row="row" :refreshTable="refreshTableData"></slot>
         <el-button v-if="tableConfig.deleteRows"
                    size="small"
                    type="danger"
-                   @click="tableConfig.deleteRows?.([row.id], refreshTableData)"
+                   @click="deleteRows([row.id])"
         >删除
         </el-button>
       </template>
@@ -191,11 +191,16 @@ const selectAll = () => {
 const clearSelection = () => {
   tableRef.value?.clearSelection();
 };
-
+const deleteRows = (deleteIds: number[]) => {
+  props.tableConfig.deleteRows?.(deleteIds, () => {
+    clearSelection();
+    refreshTableData();
+  })
+}
 //删除选中
 const deleteSelection = () => {
   if (selectedRows.value.length > 0) {
-    props.tableConfig.deleteRows?.(selectedRows.value, refreshTableData)
+    deleteRows(selectedRows.value)
   } else {
     MyMessage.error('请先选择要删除的数据！')
   }
@@ -208,7 +213,10 @@ const refreshTableData = () => {
     totalDataLength.value = totalCount;
   };
   if (isSearch.value) {
-    props.tableConfig.searchData(searchKey.value, searchValue.value, currentPage.value, orderKey.value, orderDirection.value, getPageDataSuccess);
+    props.tableConfig.searchData(
+        searchKey.value, searchValue.value, currentPage.value, orderKey.value, orderDirection.value,
+        getPageDataSuccess
+    );
   } else {
     props.tableConfig.getOnePageData(currentPage.value, orderKey.value, orderDirection.value, getPageDataSuccess);
   }

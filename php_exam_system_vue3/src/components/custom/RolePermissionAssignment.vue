@@ -1,0 +1,112 @@
+<template>
+  <el-button size="small" type="success"
+             :icon="Setting"
+             @click="openDialog">
+    权限分配
+  </el-button>
+  <el-dialog v-model="dialogVisible" @close="onDialogClose" width="70%" align-center
+             append-to-body center destroy-on-close :show-close="false">
+    <template #header="{close}">
+      <el-row align="middle" justify="center">
+        <el-text style="margin-left: 45%;font-size: 20px;">权限分配</el-text>
+        <el-button style="margin-left: auto" round size="default" type="danger" :icon="Close" @click="close">
+          关闭
+        </el-button>
+      </el-row>
+    </template>
+    <el-row align="middle" justify="center">
+      <el-row
+          :gutter="16"
+          style="width: 98%;border: 1px solid #dbeafe; border-radius: 12px; padding: 16px"
+      >
+        <el-col :span="24" style="margin-bottom: 10px">
+          <el-tag
+              style="font-size: 16px"
+              size="large"
+              type="primary"
+          >
+            角色标识：{{ `${RoleCode}（${RoleDescription}）` ?? '-' }}
+          </el-tag>
+        </el-col>
+      </el-row>
+      <CustomTableManager :table-config="tableConfig">
+        <template v-slot:operationButton="{row,refreshTable}">
+          <el-button size="small" type="danger"
+                     @click="deleteRolePermission([row.id],refreshTable)">
+            取消授权
+          </el-button>
+        </template>
+        <template v-slot:batchActionButton="{selectedRows,refreshTable}">
+          <el-button type="danger"
+                     @click="deleteRolePermission(selectedRows,refreshTable)">
+            批量取消授权
+          </el-button>
+        </template>
+      </CustomTableManager>
+    </el-row>
+  </el-dialog>
+</template>
+
+<script lang="ts" setup>
+import {ref} from 'vue';
+import {type CustomTableConfig, SelectTextColumn, TextTableColumn} from "@/components/public/table/tableTypes";
+import CustomTableManager from "@/components/public/table/CustomTableManager.vue";
+import {TableCrudFactory} from "@/utils/tableCrudFactory";
+import {Close, Setting} from "@element-plus/icons-vue";
+
+const props = defineProps<{
+  RoleId: number,
+  RoleCode: string,
+  RoleDescription: string,
+  onDialogClose?: () => void,
+}>()
+const onDialogClose = () => {
+  props.onDialogClose?.()
+}
+// 定义控制 dialog 显示与隐藏的响应式变量
+const dialogVisible = ref(false);
+
+// 打开 dialog 的方法
+const openDialog = () => {
+  dialogVisible.value = true;
+};
+// 关闭 dialog 的方法
+
+const restoreExamAdmission = TableCrudFactory.creatBatchAction('exam-paper/restoreExamAdmission', '批量“重新授权”')
+const tableConfig: CustomTableConfig = {
+  getOnePageData: TableCrudFactory.createGetOnePageData(
+      'role-permission/getRolePermissionsByRole', {role_id: props.RoleId,}),
+  searchData: TableCrudFactory.createSearchOnePageData(
+      'role-permission/getRolePermissionsByRole', {role_id: props.RoleId,}),
+  tableHeight: 500,
+  operationWidth: 100,
+  tableColumns: [
+    new TextTableColumn(80, "id", "ID", true, true, "left"),
+    new TextTableColumn(300, "permission_code", "权限标识", true, true),
+    new TextTableColumn(300, "permission_description", "描述", true, true),
+    new TextTableColumn(300, "path", "接口", true, true),
+    new SelectTextColumn(120, "method", "请求方式", [
+      {
+        label: 'GET',
+        value: 'GET'
+      }, {
+        label: 'POST',
+        value: 'POST'
+      }, {
+        label: 'PUT',
+        value: 'PUT'
+      }, {
+        label: 'DELETE',
+        value: 'DELETE'
+      },
+    ], true),
+  ]
+};
+const deleteRolePermission = TableCrudFactory.creatBatchAction(
+    'role-permission',
+    '批量“取消授权”',
+    {id: props.RoleId},
+    'DELETE'
+);
+</script>
+

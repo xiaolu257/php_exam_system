@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Controller\RBAC;
 
 use App\Annotation\Permission;
+use App\Middleware\Helper\MiddlewareContext;
 use App\Model\RolePermission;
 use App\Request\RolePermissionRequest;
 use Hyperf\Database\Model\Builder;
+use Hyperf\Di\Annotation\Inject;
 use Hyperf\HttpServer\Annotation\Controller;
 use Hyperf\HttpServer\Annotation\DeleteMapping;
 use Hyperf\HttpServer\Annotation\GetMapping;
@@ -18,6 +20,8 @@ use Hyperf\Validation\Annotation\Scene;
 #[Controller(prefix: 'role-permission')]
 class RolePermissionController
 {
+    #[Inject]
+    protected MiddlewareContext $middlewareContext;
 
     #[GetMapping('')]
     #[Permission('rolePermission:paginate', '分页获取权限分配数据，支持模糊查询')]
@@ -114,4 +118,56 @@ class RolePermissionController
         ]);
     }
 
+    #[GetMapping('getRolePermissionsByRole')]
+    #[Permission('rolePermission:getRolePermissionsByRole', '根据角色分页获取权限分配数据，支持模糊查询')]
+    #[Scene(RolePermissionRequest::SCENE_GET_ROLE_PERMISSIONS_BY_ROLE)]
+    public function getRolePermissionsByRole(RolePermissionRequest $request,
+                                             ResponseInterface     $response): \Psr\Http\Message\ResponseInterface
+    {
+        $validated = $request->validated();
+
+        $roleId = (int)$validated['role_id'];
+        $page = (int)$validated['page'];
+        $orderBy = $validated['orderBy'] ?? 'id';
+        $orderDirection = $validated['orderDirection'] ?? 'asc';
+        $searchField = $validated['searchField'] ?? null;
+        $searchValue = $validated['searchValue'] ?? null;
+
+        $fieldMap = [
+            'id'                     => 'role_permissions.id',
+            'permission_code'        => 'permissions.code',
+            'permission_description' => 'permissions.description',
+        ];
+        if (isset($fieldMap[$searchField])) {
+            $searchField = $fieldMap[$searchField];
+        }
+        if (isset($fieldMap[$orderBy])) {
+            $orderBy = $fieldMap[$orderBy];
+        }
+        $paginator = RolePermission::query()
+                                   ->leftJoin('roles', 'roles.id', '=', 'role_permissions.role_id')
+                                   ->leftJoin('permissions', 'permissions.id', '=', 'role_permissions.permission_id')
+                                   ->orderBy($orderBy, $orderDirection)
+                                   ->where('role_permissions.role_id', $roleId)
+                                   ->when(!is_null($searchField) && !is_null($searchValue),
+                                       function (Builder $query) use ($searchField, $searchValue) {
+                                           $query->where($searchField, 'like', "%{$searchValue}%");
+                                       })
+                                   ->paginate(15, [
+                                       'role_permissions.id',
+                                       'role_permissions.role_id',
+                                       'roles.description as role_description',
+                                       'roles.code as role_code',
+                                       'role_permissions.permission_id',
+                                       'permissions.code as permission_code',
+                                       'permissions.description as permission_description',
+                                       'permissions.path',
+                                       'permissions.method',
+                                   ], 'page', $page);
+        return $response->json([
+            'data'      => $paginator->items(),
+            'last_page' => $paginator->lastPage(),
+            'total'     => $paginator->total(),
+        ]);
+    }
 }

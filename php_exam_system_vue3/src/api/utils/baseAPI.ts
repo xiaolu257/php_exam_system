@@ -81,7 +81,8 @@ function batchAction(
     ids: number[],
     batchActionSuccess: () => void,
     url: string,
-    otherPostData: Record<string, any>
+    otherPostData: Record<string, any>,
+    method: 'POST' | 'DELETE',
 ) {
     if (ids.length === 0) {
         MyMessage.warning('请先选择要批量操作的对象！')
@@ -95,11 +96,18 @@ function batchAction(
 
     ElMessageBox.confirm(message, 'Warning', {confirmButtonText: '确认', cancelButtonText: '取消', type: 'warning',})
         .then(() => {
-            console.log(otherPostData)
-            myPost(url, {ids, ...otherPostData}).then(({msg}) => {
-                MyMessage.success(msg);
-                batchActionSuccess();
-            });
+            if (method === 'DELETE') {
+                myDel(url, {ids}).then(({msg}) => {
+                    MyMessage.success(msg);
+                    batchActionSuccess();
+                })
+            } else {
+                myPost(url, {ids, ...otherPostData}).then(({msg}) => {
+                    MyMessage.success(msg);
+                    batchActionSuccess();
+                });
+            }
+
         })
         .catch(() => {
             MyMessage.info('取消操作');
