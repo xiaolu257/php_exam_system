@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Controller\RBAC;
 
-use App\Annotation\Permission;
+use App\Annotation\SystemPermission;
 use App\Middleware\Helper\MiddlewareContext;
+use App\Model\Permission;
 use App\Model\RolePermission;
 use App\Request\RolePermissionRequest;
-use Hyperf\Database\Model\Builder;
+use App\Util\DeleteResultUtil;
+use Hyperf\Database\Model\Builder as ModelBuilder;
+use Hyperf\Database\Query\Builder as QueryBuilder;
 use Hyperf\Di\Annotation\Inject;
 use Hyperf\HttpServer\Annotation\Controller;
 use Hyperf\HttpServer\Annotation\DeleteMapping;
@@ -24,7 +27,7 @@ class RolePermissionController
     protected MiddlewareContext $middlewareContext;
 
     #[GetMapping('')]
-    #[Permission('rolePermission:paginate', '分页获取权限分配数据，支持模糊查询')]
+    #[SystemPermission]
     #[Scene(RolePermissionRequest::SCENE_GET_ONE_PAGE)]
     public function paginate(RolePermissionRequest $request,
                              ResponseInterface     $response): \Psr\Http\Message\ResponseInterface
@@ -54,7 +57,7 @@ class RolePermissionController
                                    ->leftJoin('permissions', 'permissions.id', '=', 'role_permissions.permission_id')
                                    ->orderBy($orderBy, $orderDirection)
                                    ->when(!is_null($searchField) && !is_null($searchValue),
-                                       function (Builder $query) use ($searchField, $searchValue) {
+                                       function (ModelBuilder $query) use ($searchField, $searchValue) {
                                            $query->where($searchField, 'like', "%{$searchValue}%");
                                        })
                                    ->paginate(15, [
@@ -77,49 +80,61 @@ class RolePermissionController
     }
 
     #[PostMapping('')]
-    #[Permission('rolePermission:add', '新增权限分配信息')]
+    #[SystemPermission]
     #[Scene(RolePermissionRequest::SCENE_ADD)]
     public function add(RolePermissionRequest $request,
                         ResponseInterface     $response): \Psr\Http\Message\ResponseInterface
     {
         $validatedData = $request->validated();
-        $rolePermission = RolePermission::query()->where('role_id', $validatedData['role_id'])
-                                        ->where('permission_id', $validatedData['permission_id'])
-                                        ->first();
-        if (empty($rolePermission)) {
-            $rolePermission = new RolePermission();
-            $rolePermission->role_id = $validatedData['role_id'];
-            $rolePermission->permission_id = $validatedData['permission_id'];
-            $rolePermission->save();
-            return $response->json(['msg' => '新增权限分配信息成功']);
+
+        $roleId = $validatedData['role_id'];
+        $permissionIds = $validatedData['permission_ids'];
+        $rolePermissions = [];
+        foreach ($permissionIds as $permissionId) {
+            $rolePermissions[] = [
+                'role_id'       => $roleId,
+                'permission_id' => $permissionId,
+            ];
         }
-        return $response->json(['msg' => '权限已存在，无法重复添加！'])->withStatus(409);
+        RolePermission::query()->insert($rolePermissions);
+        return $response->json(['msg' => '授权成功！']);
     }
 
     #[DeleteMapping('')]
-    #[Permission('rolePermission:delete', '删除权限分配信息')]
+    #[SystemPermission]
     #[Scene(RolePermissionRequest::SCENE_DELETE)]
     public function delete(RolePermissionRequest $request,
                            ResponseInterface     $response): \Psr\Http\Message\ResponseInterface
     {
         $validatedData = $request->validated();
 
-        $ids = $validatedData['ids'];
+        $roleId = $validatedData['role_id'];
+        $permissionIds = $validatedData['permission_ids'];
+
+        $targetCount = count($permissionIds);
 
         $existingIds = RolePermission::query()
-                                     ->whereIn('id', $ids)
+                                     ->where('role_id', $roleId)
+                                     ->whereIn('permission_id', $permissionIds)
                                      ->pluck('id')
                                      ->toArray();
 
-        $count = RolePermission::query()->whereIn('id', $existingIds)->delete();
+        $notFoundCount = $targetCount - count($existingIds);
 
-        return $response->json([
-            'msg' => "成功删除 $count 条权限分配信息数据",
-        ]);
+        $successCount = RolePermission::query()->whereIn('id', $existingIds)->delete();;
+
+        return DeleteResultUtil::response(
+            $response,
+            $targetCount,
+            $notFoundCount,
+            0,
+            $successCount,
+            '取消授权'
+        );
     }
 
     #[GetMapping('getRolePermissionsByRole')]
-    #[Permission('rolePermission:getRolePermissionsByRole', '根据角色分页获取权限分配数据，支持模糊查询')]
+    #[SystemPermission]
     #[Scene(RolePermissionRequest::SCENE_GET_ROLE_PERMISSIONS_BY_ROLE)]
     public function getRolePermissionsByRole(RolePermissionRequest $request,
                                              ResponseInterface     $response): \Psr\Http\Message\ResponseInterface
@@ -133,37 +148,71 @@ class RolePermissionController
         $searchField = $validated['searchField'] ?? null;
         $searchValue = $validated['searchValue'] ?? null;
 
-        $fieldMap = [
-            'id'                     => 'role_permissions.id',
-            'permission_code'        => 'permissions.code',
-            'permission_description' => 'permissions.description',
-        ];
-        if (isset($fieldMap[$searchField])) {
-            $searchField = $fieldMap[$searchField];
-        }
-        if (isset($fieldMap[$orderBy])) {
-            $orderBy = $fieldMap[$orderBy];
-        }
-        $paginator = RolePermission::query()
-                                   ->leftJoin('roles', 'roles.id', '=', 'role_permissions.role_id')
-                                   ->leftJoin('permissions', 'permissions.id', '=', 'role_permissions.permission_id')
-                                   ->orderBy($orderBy, $orderDirection)
-                                   ->where('role_permissions.role_id', $roleId)
-                                   ->when(!is_null($searchField) && !is_null($searchValue),
-                                       function (Builder $query) use ($searchField, $searchValue) {
-                                           $query->where($searchField, 'like', "%{$searchValue}%");
-                                       })
-                                   ->paginate(15, [
-                                       'role_permissions.id',
-                                       'role_permissions.role_id',
-                                       'roles.description as role_description',
-                                       'roles.code as role_code',
-                                       'role_permissions.permission_id',
-                                       'permissions.code as permission_code',
-                                       'permissions.description as permission_description',
-                                       'permissions.path',
-                                       'permissions.method',
-                                   ], 'page', $page);
+        $paginator = Permission::query()
+                               ->whereExists(function (QueryBuilder $query) use ($roleId) {
+                                   $query->selectRaw('1')
+                                         ->from('role_permissions')
+                                         ->whereColumn('role_permissions.permission_id', 'permissions.id')
+                                         ->where('role_permissions.role_id', $roleId)
+                                         ->whereNull('role_permissions.deleted_at');//处理软删除
+                               })
+                               ->orderBy($orderBy, $orderDirection)
+                               ->when(!is_null($searchField) && !is_null($searchValue),
+                                   function (ModelBuilder $query) use ($searchField, $searchValue) {
+                                       $query->where($searchField, 'like', "%{$searchValue}%");
+                                   })
+                               ->distinct()
+                               ->paginate(15, [
+                                   'id',
+                                   'code',
+                                   'description',
+                                   'path',
+                                   'method',
+                               ], 'page', $page);
+        return $response->json([
+            'data'      => $paginator->items(),
+            'last_page' => $paginator->lastPage(),
+            'total'     => $paginator->total(),
+        ]);
+    }
+
+    #[GetMapping('getUnassignedRolePermissionsByRole')]
+    #[SystemPermission]
+    #[Scene(RolePermissionRequest::SCENE_GET_ROLE_PERMISSIONS_BY_ROLE)]
+    public function getUnassignedRolePermissionsByRole(RolePermissionRequest $request,
+                                                       ResponseInterface     $response): \Psr\Http\Message\ResponseInterface
+    {
+        $validated = $request->validated();
+
+        $roleId = (int)$validated['role_id'];
+        $page = (int)$validated['page'];
+        $orderBy = $validated['orderBy'] ?? 'id';
+        $orderDirection = $validated['orderDirection'] ?? 'asc';
+        $searchField = $validated['searchField'] ?? null;
+        $searchValue = $validated['searchValue'] ?? null;
+
+        $paginator = Permission::query()
+                               ->whereNotExists(function (QueryBuilder $query) use ($roleId) {
+                                   $query->selectRaw('1')
+                                         ->from('role_permissions')
+                                         ->whereColumn('role_permissions.permission_id', 'permissions.id')
+                                         ->where('role_permissions.role_id', $roleId)
+                                         ->whereNull('role_permissions.deleted_at');//处理软删除
+                               })
+                               ->orderBy($orderBy, $orderDirection)
+                               ->when(!is_null($searchField) && !is_null($searchValue),
+                                   function (ModelBuilder $query) use ($searchField, $searchValue) {
+                                       $query->where($searchField, 'like', "%{$searchValue}%");
+                                   })
+                               ->distinct()
+                               ->paginate(15, [
+                                   'id',
+                                   'code',
+                                   'description',
+                                   'path',
+                                   'method',
+                               ], 'page', $page);
+
         return $response->json([
             'data'      => $paginator->items(),
             'last_page' => $paginator->lastPage(),

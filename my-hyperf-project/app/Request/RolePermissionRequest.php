@@ -29,21 +29,23 @@ class RolePermissionRequest extends FormRequest
         ],
 
         self::SCENE_ADD => [
-            'role_id'       => 'required|integer:strict|min:1',
-            'permission_id' => 'required|integer:strict|min:1',
+            'role_id'          => 'required|integer:strict|min:1',
+            'permission_ids'   => 'required|array',
+            'permission_ids.*' => 'integer:strict|gt:0',
         ],
 
         self::SCENE_DELETE => [
-            'ids'   => 'required|array',
-            'ids.*' => 'integer:strict|gt:0',
+            'permission_ids'   => 'required|array',
+            'permission_ids.*' => 'integer:strict|gt:0',
+            'role_id'          => 'required|integer:strict|min:1',
         ],
 
         self::SCENE_GET_ROLE_PERMISSIONS_BY_ROLE => [
             'role_id'        => 'required|integer|min:1',
             'page'           => 'required|integer|min:1',
-            'orderBy'        => 'string|in:id,permission_code,permission_description,path,method',
+            'orderBy'        => 'string|in:id,code,description,path,method',
             'orderDirection' => 'string|in:asc,desc',
-            'searchField'    => 'string|in:id,permission_code,permission_description,path,method',
+            'searchField'    => 'string|in:id,code,description,path,method',
             'searchValue'    => 'required_with:searchField|string|max:100',
         ],
     ];

@@ -4,9 +4,10 @@
       :table-column-edit-dialog-config="editDialogConfig"
       :table-config="tableConfig"
   >
-    <template v-slot:operationButton="{row}">
-      <RolePermissionAssignment :RoleId="row.id" :RoleCode="row.code"
-                                :RoleDescription="row.description"></RolePermissionAssignment>
+    <template v-slot:operationButton="{row,refreshTable}">
+      <RolePermissionAssignment :roleId="row.id" :roleCode="row.code"
+                                :roleDescription="row.description"
+                                :on-dialog-close="refreshTable"></RolePermissionAssignment>
     </template>
   </BaseTableManager>
 </template>

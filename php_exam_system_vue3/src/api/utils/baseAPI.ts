@@ -83,31 +83,41 @@ function batchAction(
     url: string,
     otherPostData: Record<string, any>,
     method: 'POST' | 'DELETE',
+    idsParamName: string,
 ) {
     if (ids.length === 0) {
-        MyMessage.warning('请先选择要批量操作的对象！')
+        MyMessage.warning('请先选择要批量操作的对象！');
         return;
     }
+
     const message = h('div', [
         `确认${batchActionName}选中的 ${ids.length} 条数据吗？`,
         h('br'),
         `IDs: [${ids.join(', ')}]`
-    ])
+    ]);
 
-    ElMessageBox.confirm(message, 'Warning', {confirmButtonText: '确认', cancelButtonText: '取消', type: 'warning',})
+    ElMessageBox.confirm(message, 'Warning', {
+        confirmButtonText: '确认',
+        cancelButtonText: '取消',
+        type: 'warning',
+    })
         .then(() => {
+            const postData = {
+                ...otherPostData,
+                [idsParamName]: ids,
+            };
+
             if (method === 'DELETE') {
-                myDel(url, {ids}).then(({msg}) => {
+                myDel(url, postData).then(({msg}) => {
                     MyMessage.success(msg);
                     batchActionSuccess();
-                })
+                });
             } else {
-                myPost(url, {ids, ...otherPostData}).then(({msg}) => {
+                myPost(url, postData).then(({msg}) => {
                     MyMessage.success(msg);
                     batchActionSuccess();
                 });
             }
-
         })
         .catch(() => {
             MyMessage.info('取消操作');

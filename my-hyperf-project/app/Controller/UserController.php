@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Annotation\PublicAPI;
+use App\Constants\SystemConstant;
 use App\Middleware\Helper\MiddlewareContext;
 use App\Model\Menu;
 use App\Model\User;
@@ -16,6 +17,7 @@ use App\Util\TokenUtil;
 use Exception;
 use Firebase\JWT\ExpiredException;
 use Gregwar\Captcha\CaptchaBuilder;
+use Hyperf\Database\Model\Builder;
 use Hyperf\Di\Annotation\Inject;
 use Hyperf\HttpMessage\Upload\UploadedFile;
 use Hyperf\HttpServer\Annotation\Controller;
@@ -40,25 +42,45 @@ class UserController
 
     private function getUserMenus($userId): array
     {
-        // 1. 查用户拥有的菜单（叶子节点）
+        // 1. 查用户拥有的菜单（叶子节点），白名单直接授予全量菜单信息
+        $userRoleCode = User::leftJoin('user_roles as ur', 'users.id', '=', 'ur.user_id')
+                            ->leftJoin('roles as r', 'ur.role_id', '=', 'r.id')
+                            ->where('users.id', $userId)
+                            ->value('r.code');
         $menus = Menu::join('role_menus', 'menus.id', '=', 'role_menus.menu_id')
-            ->join('user_roles', 'role_menus.role_id', '=', 'user_roles.role_id')
-            ->where('user_roles.user_id', $userId)
-            ->groupBy('menus.id')
-            ->orderBy('menus.sort')
-            ->select(['menus.id', 'menus.parent_id', 'menus.name', 'menus.code', 'menus.sort'])
-            ->get()
-            ->toArray();
+                     ->join('user_roles', 'role_menus.role_id', '=', 'user_roles.role_id')
+                     ->when(!in_array($userRoleCode, SystemConstant::SYSTEM_ROLE_CODES),
+                         function (Builder $query) use ($userId) {
+                             $query->where('user_roles.user_id', $userId);
+                         })
+                     ->groupBy('menus.id')
+                     ->orderBy('menus.sort')
+                     ->select([
+                         'menus.id',
+                         'menus.parent_id',
+                         'menus.name',
+                         'menus.code',
+                         'menus.sort',
+                     ])
+                     ->get()
+                     ->toArray();
+
 
         if (empty($menus)) {
             return [];
         }
 
         // 2. 查全量菜单（用于补父级）
-        $allMenus = Menu::select(['id', 'parent_id', 'name', 'code', 'sort'])
-            ->orderBy('sort')
-            ->get()
-            ->toArray();
+        $allMenus = Menu::select([
+            'id',
+            'parent_id',
+            'name',
+            'code',
+            'sort',
+        ])
+                        ->orderBy('sort')
+                        ->get()
+                        ->toArray();
 
         // 3. 构建 map（id => menu）
         $menuMap = [];
@@ -169,9 +191,9 @@ class UserController
             $data['avatar_url'] = $avatar_url;
         }
         User::create(array_filter([
-            'username' => $data['username'],
-            'password' => password_hash($data['password'], PASSWORD_DEFAULT),
-            'nickname' => $data['nickname'] ?? null,
+            'username'   => $data['username'],
+            'password'   => password_hash($data['password'], PASSWORD_DEFAULT),
+            'nickname'   => $data['nickname'] ?? null,
             'avatar_url' => $data['avatar_url'] ?? null,
         ], fn($v) => !is_null($v)));
         return $response->json(['msg' => '注册成功']);
@@ -193,7 +215,8 @@ class UserController
 
     #[PostMapping('validate-admin-token')]
     #[PublicAPI]
-    public function validateAdminToken(RequestInterface $request, ResponseInterface $response): \Psr\Http\Message\ResponseInterface
+    public function validateAdminToken(RequestInterface  $request,
+                                       ResponseInterface $response): \Psr\Http\Message\ResponseInterface
     {
         try {
             // 获取前端传来的 Authorization 头部
@@ -221,8 +244,8 @@ class UserController
 
             // 进一步验证数据库中的 token 是否存在
             $model = UserToken::where('user_id', $adminId)
-                ->select(['access_token'])
-                ->first();
+                              ->select(['access_token'])
+                              ->first();
             if (!$model) {
                 return $response->json(['msg' => '不存在相关管理员'])->withStatus(404);
             }
@@ -235,19 +258,22 @@ class UserController
             // 加载管理员数据
             $admin = User::find($adminId);
             if (!$admin) {
-                return $response->json(['success' => false, 'error' => '管理员不存在']);
+                return $response->json([
+                    'success' => false,
+                    'error'   => '管理员不存在',
+                ]);
             }
 
             return $response->json([
-                'success' => true,
+                'success'  => true,
                 'userData' => [
-                    'id' => $admin->id,
-                    'username' => $admin->username,
-                    'nickname' => $admin->nickname,
-                    'role' => $admin->role,
+                    'id'         => $admin->id,
+                    'username'   => $admin->username,
+                    'nickname'   => $admin->nickname,
+                    'role'       => $admin->role,
                     'avatar_url' => $admin->avatar_url,
                 ],
-                'menus' => $this->getUserMenus($admin->id)
+                'menus'    => $this->getUserMenus($admin->id),
             ]);
         } catch (ExpiredException $e) {
             return $response->json(['msg' => 'Token 已过期'])->withStatus(401);
@@ -259,7 +285,8 @@ class UserController
     #[GetMapping('get-user-avatar-thumb')]
     #[PublicAPI]
     #[Scene(UserRequest::SCENE_GET_USER_AVATAR_THUMB)]
-    public function getUserAvatarThumb(UserRequest $request, ResponseInterface $response): \Psr\Http\Message\ResponseInterface
+    public function getUserAvatarThumb(UserRequest       $request,
+                                       ResponseInterface $response): \Psr\Http\Message\ResponseInterface
     {
         $validated = $request->validated();
         $avatarPath = BASE_PATH . "/uploads/userAvatars/thumb/" . $validated['avatarUrl'];
@@ -273,7 +300,8 @@ class UserController
     #[GetMapping('get-user-avatar')]
     #[PublicAPI]
     #[Scene(UserRequest::SCENE_GET_USER_AVATAR)]
-    public function getUserAvatar(UserRequest $request, ResponseInterface $response): \Psr\Http\Message\ResponseInterface
+    public function getUserAvatar(UserRequest       $request,
+                                  ResponseInterface $response): \Psr\Http\Message\ResponseInterface
     {
         $validated = $request->validated();
         $avatarPath = BASE_PATH . "/uploads/userAvatars/original/" . $validated['avatarUrl'];
@@ -286,24 +314,31 @@ class UserController
 
     #[PostMapping('update-profile')]
     #[Scene(UserRequest::SCENE_UPDATE_PROFILE)]
-    public function updateProfile(UserRequest $request, ResponseInterface $response): \Psr\Http\Message\ResponseInterface
+    public function updateProfile(UserRequest       $request,
+                                  ResponseInterface $response): \Psr\Http\Message\ResponseInterface
     {
         $validated = $request->validated();
         $user_id = $this->middlewareContext->getUserId();
-        $model = User::query()->select(['id', 'username', 'nickname', 'avatar_url'])->find($user_id);
+        $model = User::query()->select([
+            'id',
+            'username',
+            'nickname',
+            'avatar_url',
+        ])->find($user_id);
         $image = $request->file('avatar');
         $oldAvatarUrl = $model->avatar_url;
         $newAvatarUrl = null;
         if ($image instanceof UploadedFile) {
             $newAvatarUrl = $this->imageService->saveUserAvatar($image, $model->username);
             if (!$newAvatarUrl) {
-                return $response->json(['msg' => '由于新头像保存失败，因此修改个人资料失败，请稍后重试'])->withStatus(422);
+                return $response->json(['msg' => '由于新头像保存失败，因此修改个人资料失败，请稍后重试'])
+                                ->withStatus(422);
             }
             $validated['avatar_url'] = $newAvatarUrl;
 
         }
         $updateData = array_filter([
-            'nickname' => $validated['nickname'] ?? null,
+            'nickname'   => $validated['nickname'] ?? null,
             'avatar_url' => $validated['avatar_url'] ?? null,
         ], fn($v) => !is_null($v));
         $model->update($updateData);
@@ -311,16 +346,23 @@ class UserController
         if ($newAvatarUrl && $oldAvatarUrl && $oldAvatarUrl != $newAvatarUrl) {
             $this->imageService->deleteUserAvatar($oldAvatarUrl);
         }
-        return $response->json(['msg' => '修改个人资料成功', 'userData' => $updateData]);
+        return $response->json([
+            'msg'      => '修改个人资料成功',
+            'userData' => $updateData,
+        ]);
     }
 
     #[PostMapping('change-password')]
     #[Scene(UserRequest::SCENE_CHANGE_PASSWORD)]
-    public function changePassword(UserRequest $request, ResponseInterface $response): \Psr\Http\Message\ResponseInterface
+    public function changePassword(UserRequest       $request,
+                                   ResponseInterface $response): \Psr\Http\Message\ResponseInterface
     {
         $validated = $request->validated();
         $user_id = $this->middlewareContext->getUserId();
-        $user = User::query()->select(['id', 'password'])->find($user_id);
+        $user = User::query()->select([
+            'id',
+            'password',
+        ])->find($user_id);
         if (!password_verify($validated['oldPassword'], $user->password)) {
             return $response->json(['msg' => '旧密码错误，请重新尝试'])->withStatus(422);
         }

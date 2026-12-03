@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller\RBAC;
 
 use App\Annotation\AuthOnly;
+use App\Annotation\SystemPermission;
 use App\Model\Role;
 use App\Model\RoleMenu;
 use App\Model\RolePermission;
@@ -36,8 +37,7 @@ class RoleController
     }
 
     #[GetMapping('')]
-    #[AuthOnly]
-    //#[Permission('menu:paginate', '获取角色分页数据，支持模糊查询')]
+    #[SystemPermission]
     #[Scene(RoleRequest::SCENE_GET_ONE_PAGE)]
     public function paginate(RoleRequest $request, ResponseInterface $response): \Psr\Http\Message\ResponseInterface
     {
@@ -70,8 +70,7 @@ class RoleController
     }
 
     #[PostMapping('')]
-    #[AuthOnly]
-    //#[Permission('menu:add', '新增角色')]
+    #[SystemPermission]
     #[Scene(RoleRequest::SCENE_ADD)]
     public function add(RoleRequest $request, ResponseInterface $response): \Psr\Http\Message\ResponseInterface
     {
@@ -84,8 +83,7 @@ class RoleController
     }
 
     #[PutMapping('')]
-    #[AuthOnly]
-    //#[Permission('menu:update', '更新角色')]
+    #[SystemPermission]
     #[Scene(RoleRequest::SCENE_UPDATE)]
     public function update(RoleRequest $request, ResponseInterface $response): \Psr\Http\Message\ResponseInterface
     {
@@ -110,8 +108,7 @@ class RoleController
     }
 
     #[DeleteMapping('')]
-    #[AuthOnly]
-    //#[Permission('menu:delete', '(批量)删除角色')]
+    #[SystemPermission]
     #[Scene(RoleRequest::SCENE_DELETE)]
     public function delete(
         RoleRequest       $request,

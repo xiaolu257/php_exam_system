@@ -76,7 +76,9 @@ class QueryExceptionHandler extends ExceptionHandler
 
             $statusCode = 409;
         } else {
-            $message = '数据库异常！请稍后重试';
+//            正式版仅提示'数据库异常，请稍后重试！'
+//            $message = '数据库异常，请稍后重试！';
+            $message = '数据库异常，请稍后重试！' . $throwable->getMessage();
             $statusCode = 500;
         }
 

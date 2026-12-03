@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Aspect;
+
+use App\Annotation\SystemPermission;
+use App\Constants\SystemConstant;
+use App\Middleware\Helper\MiddlewareContext;
+use App\Model\User;
+use Hyperf\Di\Annotation\Aspect;
+use Hyperf\Di\Annotation\Inject;
+use Hyperf\Di\Aop\AbstractAspect;
+use Hyperf\Di\Aop\ProceedingJoinPoint;
+use Hyperf\HttpServer\Contract\RequestInterface;
+use Hyperf\HttpServer\Contract\ResponseInterface;
+use Hyperf\Redis\Redis;
+
+#[Aspect]
+class SystemPermissionAspect extends AbstractAspect
+{
+    #[Inject]
+    protected Redis $redis;
+    #[Inject]
+    protected RequestInterface $request;
+    #[Inject]
+    protected ResponseInterface $response;
+    // 要切入的类或 Trait，可以多个，亦可通过 :: 标识到具体的某个方法，通过 * 可以模糊匹配
+    public array $classes = [
+
+    ];
+
+    // 要切入的注解，具体切入的还是使用了这些注解的类，仅可切入类注解和类方法注解
+    public array $annotations = [
+        SystemPermission::class,
+    ];
+
+    public function process(ProceedingJoinPoint $proceedingJoinPoint)
+    {
+        $userId = MiddlewareContext::getUserId();
+        if (!$userId) {
+            return $this->response->json(['msg' => '未登录用户无法使用本接口'])->withStatus(401);
+        }
+
+        //白名单直接放行
+        $userRoleCode = User::leftJoin('user_roles as ur', 'users.id', '=', 'ur.user_id')
+                            ->leftJoin('roles as r', 'ur.role_id', '=', 'r.id')
+                            ->where('users.id', $userId)
+                            ->value('r.code');
+
+        if (!in_array($userRoleCode, SystemConstant::SYSTEM_ROLE_CODES)) {
+            return $this->response->json(['msg' => '您的权限不足，无法使用本接口'])->withStatus(403);
+        }
+        return $proceedingJoinPoint->process();
+    }
+}

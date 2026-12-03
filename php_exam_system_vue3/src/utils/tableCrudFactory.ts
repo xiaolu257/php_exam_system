@@ -48,9 +48,10 @@ export class TableCrudFactory {
 
     static creatBatchAction(url: string, batchActionName: string = '批量操作',
                             otherPostData: Record<string, any> = {},
-                            method: 'POST' | 'DELETE' = "POST",): BatchActionFunction {
+                            method: 'POST' | 'DELETE' = "POST",
+                            idsParamName: string = 'ids'): BatchActionFunction {
         return (selectedRows: number[], batchActionSuccess: () => void) => {
-            batchAction(batchActionName, selectedRows, batchActionSuccess, url, otherPostData, method)
+            batchAction(batchActionName, selectedRows, batchActionSuccess, url, otherPostData, method, idsParamName)
         }
     }
 

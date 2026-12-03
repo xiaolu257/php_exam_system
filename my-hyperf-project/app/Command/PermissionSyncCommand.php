@@ -36,9 +36,9 @@ class PermissionSyncCommand extends HyperfCommand
 
         //Mapping 映射
         $mappingMap = [
-            GetMapping::class => 'GET',
-            PostMapping::class => 'POST',
-            PutMapping::class => 'PUT',
+            GetMapping::class    => 'GET',
+            PostMapping::class   => 'POST',
+            PutMapping::class    => 'PUT',
             DeleteMapping::class => 'DELETE',
         ];
         foreach ($controllers as $class => $controllerAnnotation) {
@@ -84,10 +84,10 @@ class PermissionSyncCommand extends HyperfCommand
                 }
 
                 $permissions[] = [
-                    'code' => $perm->code,
+                    'code'        => $perm->code,
                     'description' => $perm->description,
-                    'method' => $httpMethod,
-                    'path' => $path,
+                    'method'      => $httpMethod,
+                    'path'        => $path,
                 ];
             }
         }
@@ -109,16 +109,16 @@ class PermissionSyncCommand extends HyperfCommand
 
                 if ($hasChanged) {
                     $oldData = [
-                        'code' => $model->code,
+                        'code'        => $model->code,
                         'description' => $model->description,
-                        'method' => $model->method,
-                        'path' => $model->path,
+                        'method'      => $model->method,
+                        'path'        => $model->path,
                     ];
 
                     $model->update([
                         'description' => $permission['description'],
-                        'method' => $permission['method'],
-                        'path' => $permission['path'],
+                        'method'      => $permission['method'],
+                        'path'        => $permission['path'],
                     ]);
 
                     $this->logService->record(
@@ -154,19 +154,25 @@ class PermissionSyncCommand extends HyperfCommand
         }
 
         $models = PermissionModel::whereIn('code', $toDeleteNames)
-            ->get(['id', 'code', 'description', 'method', 'path']);
+                                 ->get([
+                                     'id',
+                                     'code',
+                                     'description',
+                                     'method',
+                                     'path',
+                                 ]);
 
         $deleteIds = $models->pluck('id');
 
         // 删除关联
         RolePermission::query()
-            ->whereIn('permission_id', $deleteIds)
-            ->delete();
+                      ->whereIn('permission_id', $deleteIds)
+                      ->delete();
 
         // 删除权限
         PermissionModel::query()
-            ->whereIn('id', $deleteIds)
-            ->delete();
+                       ->whereIn('id', $deleteIds)
+                       ->delete();
 
         // 日志
         foreach ($models as $model) {
@@ -174,10 +180,10 @@ class PermissionSyncCommand extends HyperfCommand
                 'delete',
                 $model->code,
                 [
-                    'code' => $model->code,
+                    'code'        => $model->code,
                     'description' => $model->description,
-                    'method' => $model->method,
-                    'path' => $model->path,
+                    'method'      => $model->method,
+                    'path'        => $model->path,
                 ],
                 null,
                 $batchId
@@ -200,8 +206,14 @@ class PermissionSyncCommand extends HyperfCommand
 
             //只查未删除的
             $existing = PermissionModel::query()
-                ->get(['id', 'code', 'description', 'method', 'path'])
-                ->keyBy('code');
+                                       ->get([
+                                           'id',
+                                           'code',
+                                           'description',
+                                           'method',
+                                           'path',
+                                       ])
+                                       ->keyBy('code');
 
             $this->createOrUpdatePermission($existing, $permissions, $batchId);
             // 删除数据库中没有相关注解的权限

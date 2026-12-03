@@ -24,25 +24,26 @@ class DeleteResultUtil
         int               $notFoundCount,
         int               $referencedCount,
         int               $successCount,
+        string            $operateName = '删除',
     ): \Psr\Http\Message\ResponseInterface
     {
-        // 所有目标均删除成功
+        // 所有目标均“操作”成功
         if ($targetCount === $successCount) {
-            $message = "成功删除 {$successCount} 条数据";
+            $message = "成功“{$operateName}” {$successCount} 条数据";
             $statusCode = 200;
         } else {
-            $message = "目标删除 {$targetCount} 条数据，成功删除 {$successCount} 条";
+            $message = "目标“{$operateName}” {$targetCount} 条数据，成功“{$operateName}” {$successCount} 条";
 
             if ($notFoundCount > 0) {
-                $message .= "；{$notFoundCount} 条数据不存在，无法删除";
+                $message .= "；{$notFoundCount} 条数据不存在，无法“{$operateName}”";
             }
 
             if ($referencedCount > 0) {
-                $message .= "；{$referencedCount} 条数据被引用，无法删除";
+                $message .= "；{$referencedCount} 条数据被引用，无法“{$operateName}”";
             }
 
             if ($targetCount - $notFoundCount - $referencedCount - $successCount > 0) {
-                $message .= "；{$referencedCount} 条数据未知原因，删除失败";
+                $message .= "；{$referencedCount} 条数据未知原因，“{$operateName}”失败";
 
             }
 

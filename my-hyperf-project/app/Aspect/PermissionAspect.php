@@ -3,6 +3,7 @@
 namespace App\Aspect;
 
 use App\Annotation\Permission;
+use App\Constants\SystemConstant;
 use App\Middleware\Helper\MiddlewareContext;
 use App\Model\User;
 use Hyperf\Di\Annotation\Aspect;
@@ -55,14 +56,24 @@ class PermissionAspect extends AbstractAspect
         if ($ipCount > 30) {
             return $this->response->json(['msg' => '请求过于频繁，请稍后再试'])->withStatus(429);
         }
+        //白名单直接放行
+        $userRoleCode = User::leftJoin('user_roles as ur', 'users.id', '=', 'ur.user_id')
+                            ->leftJoin('roles as r', 'ur.role_id', '=', 'r.id')
+                            ->where('users.id', $userId)
+                            ->value('r.code');
+
+        if (in_array($userRoleCode, SystemConstant::SYSTEM_ROLE_CODES)) {
+            return $proceedingJoinPoint->process();
+        }
+        //获取用户权限表
         $userPermission = User::leftJoin('user_roles as ur', 'users.id', '=', 'ur.user_id')
-            ->leftJoin('roles as r', 'ur.role_id', '=', 'r.id')
-            ->leftJoin('role_permissions as rp', 'r.id', '=', 'rp.role_id')
-            ->leftJoin('permissions as p', 'rp.permission_id', '=', 'p.id')
-            ->where('users.id', $userId)
-            ->distinct()
-            ->pluck('p.code')
-            ->toArray();
+                              ->leftJoin('roles as r', 'ur.role_id', '=', 'r.id')
+                              ->leftJoin('role_permissions as rp', 'r.id', '=', 'rp.role_id')
+                              ->leftJoin('permissions as p', 'rp.permission_id', '=', 'p.id')
+                              ->where('users.id', $userId)
+                              ->distinct()
+                              ->pluck('p.code')
+                              ->toArray();
         if (!in_array($code, $userPermission)) {
             return $this->response->json(['msg' => '您的权限不足，无法使用本接口'])->withStatus(403);
         }

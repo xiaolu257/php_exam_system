@@ -25,11 +25,16 @@
               size="large"
               type="primary"
           >
-            角色标识：{{ `${RoleCode}（${RoleDescription}）` ?? '-' }}
+            角色标识：{{ `${roleCode}（${roleDescription}）` ?? '-' }}
           </el-tag>
         </el-col>
       </el-row>
       <CustomTableManager :table-config="tableConfig">
+        <template v-slot:leftTopOperationButton="{refreshTable}">
+          <AssignRolePermission :role-id="roleId" :role-code="roleCode"
+                                :role-description="roleDescription"
+                                :on-dialog-close="refreshTable"></AssignRolePermission>
+        </template>
         <template v-slot:operationButton="{row,refreshTable}">
           <el-button size="small" type="danger"
                      @click="deleteRolePermission([row.id],refreshTable)">
@@ -53,11 +58,12 @@ import {type CustomTableConfig, SelectTextColumn, TextTableColumn} from "@/compo
 import CustomTableManager from "@/components/public/table/CustomTableManager.vue";
 import {TableCrudFactory} from "@/utils/tableCrudFactory";
 import {Close, Setting} from "@element-plus/icons-vue";
+import AssignRolePermission from "@/components/custom/AssignRolePermission.vue";
 
 const props = defineProps<{
-  RoleId: number,
-  RoleCode: string,
-  RoleDescription: string,
+  roleId: number,
+  roleCode: string,
+  roleDescription: string,
   onDialogClose?: () => void,
 }>()
 const onDialogClose = () => {
@@ -75,15 +81,15 @@ const openDialog = () => {
 const restoreExamAdmission = TableCrudFactory.creatBatchAction('exam-paper/restoreExamAdmission', '批量“重新授权”')
 const tableConfig: CustomTableConfig = {
   getOnePageData: TableCrudFactory.createGetOnePageData(
-      'role-permission/getRolePermissionsByRole', {role_id: props.RoleId,}),
+      'role-permission/getRolePermissionsByRole', {role_id: props.roleId,}),
   searchData: TableCrudFactory.createSearchOnePageData(
-      'role-permission/getRolePermissionsByRole', {role_id: props.RoleId,}),
+      'role-permission/getRolePermissionsByRole', {role_id: props.roleId,}),
   tableHeight: 500,
   operationWidth: 100,
   tableColumns: [
     new TextTableColumn(80, "id", "ID", true, true, "left"),
-    new TextTableColumn(300, "permission_code", "权限标识", true, true),
-    new TextTableColumn(300, "permission_description", "描述", true, true),
+    new TextTableColumn(300, "code", "权限标识", true, true),
+    new TextTableColumn(300, "description", "描述", true, true),
     new TextTableColumn(300, "path", "接口", true, true),
     new SelectTextColumn(120, "method", "请求方式", [
       {
@@ -105,8 +111,9 @@ const tableConfig: CustomTableConfig = {
 const deleteRolePermission = TableCrudFactory.creatBatchAction(
     'role-permission',
     '批量“取消授权”',
-    {id: props.RoleId},
-    'DELETE'
+    {role_id: props.roleId},
+    'DELETE',
+    'permission_ids'
 );
 </script>
 

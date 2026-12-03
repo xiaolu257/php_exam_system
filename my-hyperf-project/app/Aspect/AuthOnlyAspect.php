@@ -17,11 +17,11 @@ class AuthOnlyAspect extends AbstractAspect
 {
     #[Inject]
     protected Redis $redis;
-    // 要切入的类或 Trait，可以多个，亦可通过 :: 标识到具体的某个方法，通过 * 可以模糊匹配
     #[Inject]
     protected ResponseInterface $response;
     #[Inject]
     protected RequestInterface $request;
+    // 要切入的类或 Trait，可以多个，亦可通过 :: 标识到具体的某个方法，通过 * 可以模糊匹配
     public array $classes = [
 
     ];
