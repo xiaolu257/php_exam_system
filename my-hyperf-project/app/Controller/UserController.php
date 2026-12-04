@@ -49,7 +49,7 @@ class UserController
                             ->value('r.code');
         $menus = Menu::join('role_menus', 'menus.id', '=', 'role_menus.menu_id')
                      ->join('user_roles', 'role_menus.role_id', '=', 'user_roles.role_id')
-                     ->when(!in_array($userRoleCode, SystemConstant::SYSTEM_ROLE_CODES),
+                     ->when(!in_array($userRoleCode, SystemConstant::SYSTEM_ROLE_CODES, true),
                          function (Builder $query) use ($userId) {
                              $query->where('user_roles.user_id', $userId);
                          })

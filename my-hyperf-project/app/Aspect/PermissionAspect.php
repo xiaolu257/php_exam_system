@@ -62,7 +62,7 @@ class PermissionAspect extends AbstractAspect
                             ->where('users.id', $userId)
                             ->value('r.code');
 
-        if (in_array($userRoleCode, SystemConstant::SYSTEM_ROLE_CODES)) {
+        if (in_array($userRoleCode, SystemConstant::SYSTEM_ROLE_CODES, true)) {
             return $proceedingJoinPoint->process();
         }
         //获取用户权限表

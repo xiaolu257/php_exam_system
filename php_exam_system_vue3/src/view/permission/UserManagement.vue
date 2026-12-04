@@ -51,6 +51,8 @@ const tableConfig = computed(() => ({
         }
     ),
     new SelectTextColumn(200, "status", "状态", userStatusSelector, true, true),
+    new TextTableColumn(200, "role_code", "角色标识", true, true),
+    new TextTableColumn(200, "role_description", "角色描述", true, true),
     new TextTableColumn(180, "created_at", "创建时间", true, false),
     new TextTableColumn(180, "updated_at", "更新时间", true, false)
   ]

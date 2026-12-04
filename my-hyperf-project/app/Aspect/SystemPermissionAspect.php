@@ -46,7 +46,7 @@ class SystemPermissionAspect extends AbstractAspect
                             ->where('users.id', $userId)
                             ->value('r.code');
 
-        if (!in_array($userRoleCode, SystemConstant::SYSTEM_ROLE_CODES)) {
+        if (!in_array($userRoleCode, SystemConstant::SYSTEM_ROLE_CODES, true)) {
             return $this->response->json(['msg' => '您的权限不足，无法使用本接口'])->withStatus(403);
         }
         return $proceedingJoinPoint->process();
