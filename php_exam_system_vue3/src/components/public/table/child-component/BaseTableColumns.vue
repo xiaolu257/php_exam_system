@@ -22,7 +22,7 @@ import {
   TableColumn,
   TextTableColumn,
   TreeSelectTextColumn
-} from "@/components/public/table/tableTypes";
+} from "@/components/public/table/tableTypes/tableTypes";
 import type {TreeSelectOption} from "@/utils/formSelectConfig";
 import ImageColumn from "@/components/public/table/child-component/TableColumns/ImageColumn.vue";
 

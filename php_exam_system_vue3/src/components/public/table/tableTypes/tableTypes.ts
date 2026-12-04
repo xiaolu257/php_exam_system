@@ -1,5 +1,5 @@
 import {type PageCallback} from "@/api/utils/baseAPI";
-import {type SelectOption, type TreeSelectOption} from "../../../utils/formSelectConfig";
+import {type SelectOption, type TreeSelectOption} from "../../../../utils/formSelectConfig";
 
 
 type myTextType = 'primary' | 'danger' | 'success' | 'info';

@@ -6,8 +6,8 @@
 </template>
 
 <script lang="ts" setup>
-import type {BaseTableConfig} from "@/components/public/table/tableTypes";
-import {TextTableColumn} from "@/components/public/table/tableTypes";
+import type {BaseTableConfig} from "@/components/public/table/tableTypes/tableTypes";
+import {TextTableColumn} from "@/components/public/table/tableTypes/tableTypes";
 import {FormInputConfigFactory} from "@/utils/formInputConfig";
 import {computed} from 'vue';
 import {FormSelectConfigFactory} from "@/utils/formSelectConfig";
@@ -32,7 +32,8 @@ const addDialogConfig: AddDialogConfig = {
   formConfig: [
     FormInputConfigFactory.createEditableTextInput('content', '题目', 'content'),
     FormInputConfigFactory.createDynamicMultipleTextInput('options', '选项', 'options'),
-    FormSelectConfigFactory.createAssociateSingleSelect('correct_answer', '正确答案', 'options', associateSingleQuestionOptions, 'correct_answer')
+    FormSelectConfigFactory.createAssociateSingleSelect(
+        'correct_answer', '正确答案', 'options', associateSingleQuestionOptions, 'correct_answer')
   ],
   submitAction: singleChoiceQuestionStandardCRUD.addItem,
 };
@@ -43,7 +44,8 @@ const editDialogConfig: TableColumnEditDialogConfig = {
     FormInputConfigFactory.createReadOnlyTextInput('id', 'ID'),
     FormInputConfigFactory.createEditableTextInput('content', '题目', 'content'),
     FormInputConfigFactory.createDynamicMultipleTextInput('options', '选项', 'options'),
-    FormSelectConfigFactory.createAssociateSingleSelect('correct_answer', '正确答案', 'options', associateSingleQuestionOptions, 'correct_answer')
+    FormSelectConfigFactory.createAssociateSingleSelect(
+        'correct_answer', '正确答案', 'options', associateSingleQuestionOptions, 'correct_answer')
   ],
   submitAction: singleChoiceQuestionStandardCRUD.updateItem,
 };

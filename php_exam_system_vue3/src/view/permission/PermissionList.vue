@@ -5,7 +5,7 @@
 </template>
 
 <script lang="ts" setup>
-import {TextTableColumn} from "@/components/public/table/tableTypes";
+import {TextTableColumn} from "@/components/public/table/tableTypes/tableTypes";
 import {TableCrudFactory} from "@/utils/tableCrudFactory";
 import {computed} from "vue";
 import BaseTableManager from "@/components/public/table/BaseTableManager.vue";

@@ -17,8 +17,8 @@
 </template>
 
 <script lang="ts" setup>
-import type {BaseTableConfig} from "@/components/public/table/tableTypes";
-import {TextTableColumn} from "@/components/public/table/tableTypes";
+import type {BaseTableConfig} from "@/components/public/table/tableTypes/tableTypes";
+import {TextTableColumn} from "@/components/public/table/tableTypes/tableTypes";
 import {TableCrudFactory} from "@/utils/tableCrudFactory";
 import router from "@/router";
 import CustomTableManager from "@/components/public/table/CustomTableManager.vue";

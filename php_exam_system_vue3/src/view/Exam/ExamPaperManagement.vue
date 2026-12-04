@@ -9,8 +9,8 @@
 </template>
 
 <script lang="ts" setup>
-import type {BaseTableConfig} from "@/components/public/table/tableTypes";
-import {TextTableColumn} from "@/components/public/table/tableTypes";
+import type {BaseTableConfig} from "@/components/public/table/tableTypes/tableTypes";
+import {TextTableColumn} from "@/components/public/table/tableTypes/tableTypes";
 import {FormInputConfigFactory} from "@/utils/formInputConfig";
 import type {AddDialogConfig, TableColumnEditDialogConfig} from "@/components/public/form/formTypes";
 import {TableCrudFactory} from "@/utils/tableCrudFactory";
@@ -30,11 +30,16 @@ const addDialogConfig: AddDialogConfig = {
     FormInputConfigFactory.createEditableTextAreaInput('description', '试卷说明', 'description'),
     FormNumberInputConfigFactory.createEditableIntegerInput('duration', '考试时长(分钟)', 'duration'),
     FormNumberInputConfigFactory.createEditableIntegerInput('single_count', '单选题数量(2分/题)', 'single_count', 1),
-    FormNumberInputConfigFactory.createEditableIntegerInput('multiple_count', '多选题数量(4分/题)', 'multiple_count', 1),
-    FormNumberInputConfigFactory.createEditableIntegerInput('true_false_count', '判断题数量(1分/题)', 'true_false_count', 1),
-    FormNumberInputConfigFactory.createEditableIntegerInput('short_answer_count', '简答题数量(5分/题)', 'short_count', 1),
-    FormDatePickerConfigFactory.createEditableDateTimeRangerPicker('exam_time', '考试时间', '至',
-        '开始时间', '结束时间'),
+    FormNumberInputConfigFactory.createEditableIntegerInput(
+        'multiple_count', '多选题数量(4分/题)', 'multiple_count', 1),
+    FormNumberInputConfigFactory.createEditableIntegerInput(
+        'true_false_count', '判断题数量(1分/题)', 'true_false_count', 1),
+    FormNumberInputConfigFactory.createEditableIntegerInput(
+        'short_answer_count', '简答题数量(5分/题)', 'short_count', 1),
+    FormDatePickerConfigFactory.createEditableDateTimeRangerPicker(
+        'exam_time', '考试时间', '至',
+        '开始时间', '结束时间'
+    ),
     FormNumberInputConfigFactory.createEditableIntegerInput('max_attempts', '最大考试次数', 'max_attempts', 1)
   ],
   submitAction: (data: Record<string, any>, callback: () => void) => {
@@ -58,8 +63,10 @@ const editDialogConfig: TableColumnEditDialogConfig = {
     FormInputConfigFactory.createEditableTextInput('title', '试卷名称', 'title'),
     FormInputConfigFactory.createEditableTextAreaInput('description', '试卷说明', 'description'),
     FormNumberInputConfigFactory.createEditableIntegerInput('duration', '考试时长(分钟)', 'duration'),
-    FormDatePickerConfigFactory.createEditableDateTimeRangerPicker('exam_time', '考试时间', '至',
-        '开始时间', '结束时间'),
+    FormDatePickerConfigFactory.createEditableDateTimeRangerPicker(
+        'exam_time', '考试时间', '至',
+        '开始时间', '结束时间'
+    ),
     FormNumberInputConfigFactory.createEditableIntegerInput('max_attempts', '最大考试次数', 'max_attempts', 1)
   ],
   afterMapRowToInitData: (filteredData: Record<string, any>, scopeRow: Record<string, any>) => {

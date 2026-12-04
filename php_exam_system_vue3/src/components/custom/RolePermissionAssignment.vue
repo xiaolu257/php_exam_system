@@ -30,21 +30,30 @@
         </el-col>
       </el-row>
       <CustomTableManager :table-config="tableConfig">
-        <template v-slot:leftTopOperationButton="{refreshTable}">
-          <AssignRolePermission :role-id="roleId" :role-code="roleCode"
-                                :role-description="roleDescription"
-                                :on-dialog-close="refreshTable"></AssignRolePermission>
+        <template v-slot:leftTopOperationButton="{refreshTable,isSearch}">
+          <el-radio-group v-model="assignStatus" :disabled="isSearch" @change="refreshTable" style="margin-right: 10px">
+            <el-radio-button label="已分配权限" value="assigned"/>
+            <el-radio-button label="未分配权限" value="unassigned"/>
+          </el-radio-group>
         </template>
         <template v-slot:operationButton="{row,refreshTable}">
-          <el-button size="small" type="danger"
+          <el-button v-if="assignStatus=='assigned'" size="small" type="danger"
                      @click="deleteRolePermission([row.id],refreshTable)">
             取消授权
           </el-button>
+          <el-button v-else size="small" type="success"
+                     @click="addRolePermission([row.id],refreshTable)">
+            授权
+          </el-button>
         </template>
         <template v-slot:batchActionButton="{selectedRows,refreshTable}">
-          <el-button type="danger"
+          <el-button v-if="assignStatus=='assigned'" type="danger"
                      @click="deleteRolePermission(selectedRows,refreshTable)">
             批量取消授权
+          </el-button>
+          <el-button v-else type="success"
+                     @click="addRolePermission(selectedRows,refreshTable)">
+            批量授权
           </el-button>
         </template>
       </CustomTableManager>
@@ -54,11 +63,15 @@
 
 <script lang="ts" setup>
 import {ref} from 'vue';
-import {type CustomTableConfig, SelectTextColumn, TextTableColumn} from "@/components/public/table/tableTypes";
+import {
+  type CustomTableConfig,
+  SelectTextColumn,
+  TextTableColumn
+} from "@/components/public/table/tableTypes/tableTypes";
 import CustomTableManager from "@/components/public/table/CustomTableManager.vue";
 import {TableCrudFactory} from "@/utils/tableCrudFactory";
 import {Close, Setting} from "@element-plus/icons-vue";
-import AssignRolePermission from "@/components/custom/AssignRolePermission.vue";
+import {CommonConstants} from "@/components/public/table/tableTypes/commonConstants";
 
 const props = defineProps<{
   roleId: number,
@@ -74,16 +87,21 @@ const dialogVisible = ref(false);
 
 // 打开 dialog 的方法
 const openDialog = () => {
+  assignStatus.value = "assigned";//
   dialogVisible.value = true;
 };
-// 关闭 dialog 的方法
 
-const restoreExamAdmission = TableCrudFactory.creatBatchAction('exam-paper/restoreExamAdmission', '批量“重新授权”')
+const assignStatus = ref<'assigned' | 'unassigned'>('assigned');
+// 关闭 dialog 的方法
+const getRequestParams = () => ({
+  role_id: props.roleId,
+  assign_status: assignStatus.value
+});
 const tableConfig: CustomTableConfig = {
   getOnePageData: TableCrudFactory.createGetOnePageData(
-      'role-permission/getRolePermissionsByRole', {role_id: props.roleId,}),
+      'role-permission/getRolePermissionsByRole', getRequestParams),
   searchData: TableCrudFactory.createSearchOnePageData(
-      'role-permission/getRolePermissionsByRole', {role_id: props.roleId,}),
+      'role-permission/getRolePermissionsByRole', getRequestParams),
   tableHeight: 500,
   operationWidth: 100,
   tableColumns: [
@@ -91,21 +109,7 @@ const tableConfig: CustomTableConfig = {
     new TextTableColumn(300, "code", "权限标识", true, true),
     new TextTableColumn(300, "description", "描述", true, true),
     new TextTableColumn(300, "path", "接口", true, true),
-    new SelectTextColumn(120, "method", "请求方式", [
-      {
-        label: 'GET',
-        value: 'GET'
-      }, {
-        label: 'POST',
-        value: 'POST'
-      }, {
-        label: 'PUT',
-        value: 'PUT'
-      }, {
-        label: 'DELETE',
-        value: 'DELETE'
-      },
-    ], true),
+    new SelectTextColumn(120, "method", "请求方式", CommonConstants.requestMethodOptions, true),
   ]
 };
 const deleteRolePermission = TableCrudFactory.creatBatchAction(
@@ -113,6 +117,13 @@ const deleteRolePermission = TableCrudFactory.creatBatchAction(
     '批量“取消授权”',
     {role_id: props.roleId},
     'DELETE',
+    'permission_ids'
+);
+const addRolePermission = TableCrudFactory.creatBatchAction(
+    'role-permission',
+    '批量“授权”',
+    {role_id: props.roleId},
+    'POST',
     'permission_ids'
 );
 </script>

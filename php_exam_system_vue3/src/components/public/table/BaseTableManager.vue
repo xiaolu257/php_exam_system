@@ -68,7 +68,7 @@ import MyMessage from "@/utils/myMessage";
 import type {AddDialogConfig, EditDialogConfig, TableColumnEditDialogConfig} from "@/components/public/form/formTypes";
 import {OptionsListInputConfig} from "@/utils/formInputConfig";
 import type {TableInstance} from "element-plus/es/components/table";
-import type {BaseTableConfig} from "@/components/public/table/tableTypes";
+import type {BaseTableConfig} from "@/components/public/table/tableTypes/tableTypes";
 import type {PageCallback} from "@/api/utils/baseAPI";
 import BottomPagination from "@/components/public/table/child-component/BottomPagination.vue";
 import BaseEditFormDialog from "@/components/public/dialog/BaseEditFormDialog.vue";

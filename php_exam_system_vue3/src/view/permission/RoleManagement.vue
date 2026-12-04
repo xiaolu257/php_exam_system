@@ -4,16 +4,16 @@
       :table-column-edit-dialog-config="editDialogConfig"
       :table-config="tableConfig"
   >
-    <template v-slot:operationButton="{row,refreshTable}">
+    <template v-slot:operationButton="{row}">
       <RolePermissionAssignment :roleId="row.id" :roleCode="row.code"
                                 :roleDescription="row.description"
-                                :on-dialog-close="refreshTable"></RolePermissionAssignment>
+      />
     </template>
   </BaseTableManager>
 </template>
 
 <script lang="ts" setup>
-import {type BaseTableConfig, TextTableColumn} from "@/components/public/table/tableTypes";
+import {type BaseTableConfig, TextTableColumn} from "@/components/public/table/tableTypes/tableTypes";
 import {FormInputConfigFactory} from "@/utils/formInputConfig";
 import {TableCrudFactory} from "@/utils/tableCrudFactory";
 import {computed} from "vue";

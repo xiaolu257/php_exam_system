@@ -42,6 +42,7 @@ class RolePermissionRequest extends FormRequest
 
         self::SCENE_GET_ROLE_PERMISSIONS_BY_ROLE => [
             'role_id'        => 'required|integer|min:1',
+            'assign_status'  => 'required|string|in:assigned,unassigned',
             'page'           => 'required|integer|min:1',
             'orderBy'        => 'string|in:id,code,description,path,method',
             'orderDirection' => 'string|in:asc,desc',

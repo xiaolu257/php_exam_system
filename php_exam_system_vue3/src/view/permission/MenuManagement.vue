@@ -7,7 +7,7 @@
 </template>
 
 <script lang="ts" setup>
-import {TextTableColumn, TreeSelectTextColumn} from "@/components/public/table/tableTypes";
+import {TextTableColumn, TreeSelectTextColumn} from "@/components/public/table/tableTypes/tableTypes";
 import {FormInputConfigFactory} from "@/utils/formInputConfig";
 import {TableCrudFactory} from "@/utils/tableCrudFactory";
 import {FormSelectConfigFactory} from "@/utils/formSelectConfig";

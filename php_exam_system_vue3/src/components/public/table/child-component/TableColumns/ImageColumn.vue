@@ -11,7 +11,7 @@
 </template>
 
 <script lang="ts" setup>
-import {ImageTableColumn} from '@/components/public/table/tableTypes'
+import {ImageTableColumn} from '@/components/public/table/tableTypes/tableTypes'
 import {myGet} from '@/api/utils/axios'
 import {onBeforeUnmount, onMounted, ref} from 'vue'
 
@@ -32,9 +32,9 @@ let disposed = false
 onMounted(async () => {
   try {
     const blob = await myGet(props.item.getThumbImageURL(props.imageUrl), {}, false, {
-          responseType: 'blob',
-          silent: true,
-        },
+                               responseType: 'blob',
+                               silent: true,
+                             },
     ) as Blob
 
     if (!(blob instanceof Blob) || blob.size === 0) {
@@ -65,7 +65,8 @@ async function handlePreviewShow() {
   }
 
   try {
-    const blob = await myGet(props.item.getOriginImageURL(props.imageUrl), {}, false,
+    const blob = await myGet(
+        props.item.getOriginImageURL(props.imageUrl), {}, false,
         {
           responseType: 'blob',
           silent: true,

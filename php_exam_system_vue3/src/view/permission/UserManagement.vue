@@ -6,7 +6,7 @@
 </template>
 
 <script lang="ts" setup>
-import {ImageTableColumn, SelectTextColumn, TextTableColumn} from "@/components/public/table/tableTypes";
+import {ImageTableColumn, SelectTextColumn, TextTableColumn} from "@/components/public/table/tableTypes/tableTypes";
 import {FormInputConfigFactory} from "@/utils/formInputConfig";
 import {TableCrudFactory} from "@/utils/tableCrudFactory";
 import {computed} from "vue";
@@ -42,7 +42,8 @@ const tableConfig = computed(() => ({
     new TextTableColumn(80, "id", "ID", true, true, "left"),
     new TextTableColumn(200, "username", "账号", true, true),
     new TextTableColumn(200, "nickname", "昵称", true, true),
-    new ImageTableColumn(100, 'avatar_url', '头像', (url: string) => {
+    new ImageTableColumn(
+        100, 'avatar_url', '头像', (url: string) => {
           return `${AvatarBaseURL}${url}`;
         },
         (url: string) => {

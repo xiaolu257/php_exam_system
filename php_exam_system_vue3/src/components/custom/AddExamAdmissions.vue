@@ -54,7 +54,11 @@
 
 <script lang="ts" setup>
 import {ref} from 'vue';
-import {type CustomTableConfig, ImageTableColumn, TextTableColumn} from "@/components/public/table/tableTypes";
+import {
+  type CustomTableConfig,
+  ImageTableColumn,
+  TextTableColumn
+} from "@/components/public/table/tableTypes/tableTypes";
 import CustomTableManager from "@/components/public/table/CustomTableManager.vue";
 import {TableCrudFactory} from "@/utils/tableCrudFactory";
 import {Close, User} from "@element-plus/icons-vue";

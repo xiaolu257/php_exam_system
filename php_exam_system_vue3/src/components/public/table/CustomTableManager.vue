@@ -1,7 +1,7 @@
 <template>
   <el-row class="row">
     <el-col :span="10" style="display: flex;align-items: center;">
-      <slot name="leftTopOperationButton" :refreshTable="refreshTableData"></slot>
+      <slot name="leftTopOperationButton" :refreshTable="refreshTableData" :isSearch="isSearch"></slot>
       <TableSummaryBar :total-data-length="totalDataLength"
                        :table-data-length="tableDataLength"
                        :export-data-to-excel="exportDataToExcel"
@@ -62,7 +62,7 @@
 <script lang="ts" setup>
 import {computed, ref, shallowRef, useSlots, watch} from "vue";
 import type {TableInstance} from "element-plus/es/components/table";
-import type {CustomTableConfig} from "@/components/public/table/tableTypes";
+import type {CustomTableConfig} from "@/components/public/table/tableTypes/tableTypes";
 import type {PageCallback} from "@/api/utils/baseAPI";
 import BottomPagination from "@/components/public/table/child-component/BottomPagination.vue";
 import BaseTableColumns from "@/components/public/table/child-component/BaseTableColumns.vue";

@@ -15,8 +15,8 @@
 </template>
 
 <script lang="ts" setup>
-import type {BaseTableConfig} from "@/components/public/table/tableTypes";
-import {TextTableColumn} from "@/components/public/table/tableTypes";
+import type {BaseTableConfig} from "@/components/public/table/tableTypes/tableTypes";
+import {TextTableColumn} from "@/components/public/table/tableTypes/tableTypes";
 import {FormInputConfigFactory} from "@/utils/formInputConfig";
 import type {
   AddDialogConfig,

@@ -6,8 +6,8 @@
 </template>
 
 <script lang="ts" setup>
-import type {BaseTableConfig} from "@/components/public/table/tableTypes";
-import {TextTableColumn} from "@/components/public/table/tableTypes";
+import type {BaseTableConfig} from "@/components/public/table/tableTypes/tableTypes";
+import {TextTableColumn} from "@/components/public/table/tableTypes/tableTypes";
 import {FormInputConfigFactory} from "@/utils/formInputConfig";
 import {FormSelectConfigFactory} from "@/utils/formSelectConfig";
 import type {AddDialogConfig, TableColumnEditDialogConfig} from "@/components/public/form/formTypes";
@@ -21,7 +21,8 @@ const addDialogConfig: AddDialogConfig = {
   title: '新增判断题',
   formConfig: [
     FormInputConfigFactory.createEditableTextInput('content', '题目', 'content'),
-    FormSelectConfigFactory.createCommonSingleSelect('correct_answer', '正确答案', correctAnswerOptions, 'correct_answer')
+    FormSelectConfigFactory.createCommonSingleSelect(
+        'correct_answer', '正确答案', correctAnswerOptions, 'correct_answer')
   ],
   submitAction: TrueFalseQuestionStandardCRUD.addItem,
 };
@@ -31,7 +32,8 @@ const editDialogConfig: TableColumnEditDialogConfig = {
   formConfig: [
     FormInputConfigFactory.createReadOnlyTextInput('id', 'ID'),
     FormInputConfigFactory.createEditableTextInput('content', '题目', 'content'),
-    FormSelectConfigFactory.createCommonSingleSelect('correct_answer', '正确答案', correctAnswerOptions, 'correct_answer')
+    FormSelectConfigFactory.createCommonSingleSelect(
+        'correct_answer', '正确答案', correctAnswerOptions, 'correct_answer')
   ],
   submitAction: TrueFalseQuestionStandardCRUD.updateItem,
 };

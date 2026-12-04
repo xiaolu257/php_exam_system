@@ -48,7 +48,11 @@
 </template>
 
 <script lang="ts" setup>
-import {SelectTextColumn, type TableColumn, TreeSelectTextColumn} from "@/components/public/table/tableTypes";
+import {
+  SelectTextColumn,
+  type TableColumn,
+  TreeSelectTextColumn
+} from "@/components/public/table/tableTypes/tableTypes";
 import {computed, watch} from "vue";
 import MyMessage from "@/utils/myMessage";
 import {ElTreeSelect} from "element-plus";
@@ -68,14 +72,14 @@ const emit = defineEmits<{
   (e: 'update:searchValue', value: string | number): void
 }>()
 const searchKeyModel = computed({
-  get: () => props.searchKey,
-  set: (val: string) => emit('update:searchKey', val),
-})
+                                  get: () => props.searchKey,
+                                  set: (val: string) => emit('update:searchKey', val),
+                                })
 
 const searchValueModel = computed({
-  get: () => props.searchValue,
-  set: (val: string | number) => emit('update:searchValue', val),
-})
+                                    get: () => props.searchValue,
+                                    set: (val: string | number) => emit('update:searchValue', val),
+                                  })
 const currentSearchColumn = computed(() => {
   return props.tableColumns.find(t => t.prop === searchKeyModel.value)
 })

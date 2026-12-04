@@ -96,7 +96,11 @@
 
 <script lang="ts" setup>
 import {ref} from 'vue';
-import {type CustomTableConfig, SelectTextColumn, TextTableColumn} from "@/components/public/table/tableTypes";
+import {
+  type CustomTableConfig,
+  SelectTextColumn,
+  TextTableColumn
+} from "@/components/public/table/tableTypes/tableTypes";
 import CustomTableManager from "@/components/public/table/CustomTableManager.vue";
 import {TableCrudFactory} from "@/utils/tableCrudFactory";
 import AddExamAdmissions from "@/components/custom/AddExamAdmissions.vue";

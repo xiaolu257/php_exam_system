@@ -12,23 +12,28 @@ import type {
     DeleteRowsFunction,
     GetOnePageDataFunction,
     SearchOnePageDataFunction
-} from "@/components/public/table/tableTypes";
+} from "@/components/public/table/tableTypes/tableTypes";
 
 type FormSubmitFunction = (data: Record<string, any>, onSuccess: () => void) => void
 
+type OtherRequestData = Record<string, any> | (() => Record<string, any>)
+
 export class TableCrudFactory {
     // 创建可读可写的文本输入框
-    static createGetOnePageData(url: string, otherGetData: Record<string, any> = {}): GetOnePageDataFunction {
+    static createGetOnePageData(url: string, otherRequestData: OtherRequestData = {}): GetOnePageDataFunction {
         return (currentPage: number,
                 orderKey: string,
                 orderDirection: string,
                 callback: PageCallback,
         ) => {
-            getOnePageItem(currentPage, orderKey, orderDirection, callback, url, otherGetData);
+            const params = typeof otherRequestData === 'function'
+                ? otherRequestData()
+                : otherRequestData;
+            getOnePageItem(currentPage, orderKey, orderDirection, callback, url, params);
         }
     }
 
-    static createSearchOnePageData(url: string, otherGetData: Record<string, any> = {}): SearchOnePageDataFunction {
+    static createSearchOnePageData(url: string, otherRequestData: OtherRequestData = {}): SearchOnePageDataFunction {
         return (key: string,
                 value: string,
                 page: number,
@@ -36,7 +41,10 @@ export class TableCrudFactory {
                 orderDirection: string,
                 callback: PageCallback,
         ) => {
-            searchItem(key, value, page, orderKey, orderDirection, callback, url, otherGetData);
+            const params = typeof otherRequestData === 'function'
+                ? otherRequestData()
+                : otherRequestData;
+            searchItem(key, value, page, orderKey, orderDirection, callback, url, params);
         }
     }
 
@@ -47,11 +55,14 @@ export class TableCrudFactory {
     }
 
     static creatBatchAction(url: string, batchActionName: string = '批量操作',
-                            otherPostData: Record<string, any> = {},
+                            otherRequestData: OtherRequestData = {},
                             method: 'POST' | 'DELETE' = "POST",
                             idsParamName: string = 'ids'): BatchActionFunction {
         return (selectedRows: number[], batchActionSuccess: () => void) => {
-            batchAction(batchActionName, selectedRows, batchActionSuccess, url, otherPostData, method, idsParamName)
+            const params = typeof otherRequestData === 'function'
+                ? otherRequestData()
+                : otherRequestData;
+            batchAction(batchActionName, selectedRows, batchActionSuccess, url, params, method, idsParamName)
         }
     }
 

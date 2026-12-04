@@ -142,6 +142,7 @@ class RolePermissionController
         $validated = $request->validated();
 
         $roleId = (int)$validated['role_id'];
+        $assignStatus = $validated['assign_status'];
         $page = (int)$validated['page'];
         $orderBy = $validated['orderBy'] ?? 'id';
         $orderDirection = $validated['orderDirection'] ?? 'asc';
@@ -149,13 +150,22 @@ class RolePermissionController
         $searchValue = $validated['searchValue'] ?? null;
 
         $paginator = Permission::query()
-                               ->whereExists(function (QueryBuilder $query) use ($roleId) {
-                                   $query->selectRaw('1')
-                                         ->from('role_permissions')
-                                         ->whereColumn('role_permissions.permission_id', 'permissions.id')
-                                         ->where('role_permissions.role_id', $roleId)
-                                         ->whereNull('role_permissions.deleted_at');//处理软删除
-                               })
+                               ->when($assignStatus,
+                                   function (ModelBuilder $query) use ($roleId, $assignStatus) {
+
+                                       $method = $assignStatus === 'assigned'
+                                           ? 'whereExists'
+                                           : 'whereNotExists';
+
+                                       $query->{$method}(function (QueryBuilder $query) use ($roleId) {
+                                           $query->selectRaw('1')
+                                                 ->from('role_permissions')
+                                                 ->whereColumn('role_permissions.permission_id', 'permissions.id')
+                                                 ->where('role_permissions.role_id', $roleId)
+                                                 ->whereNull('role_permissions.deleted_at');
+                                       });
+
+                                   })
                                ->orderBy($orderBy, $orderDirection)
                                ->when(!is_null($searchField) && !is_null($searchValue),
                                    function (ModelBuilder $query) use ($searchField, $searchValue) {
