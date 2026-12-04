@@ -29,12 +29,20 @@
               margin: '1%',
               border: '1px solid darkgrey',
             }"
+            :header-cell-style="{
+              background: '#EAF1F8',
+              color: '#344054',
+              fontSize: '16px',
+              height: '48px',
+              borderBottom: '1px solid #D5DFEA',
+            }"
             @sort-change="handleSortChange"
             @selection-change="handleSelectionChange"
   >
     <el-table-column align="center" fixed="left" type="selection" width="40" :reserve-selection="true"/>
     <BaseTableColumns :table-columns="tableConfig.tableColumns"/>
     <el-table-column v-if="showOperationColumn" align="center" fixed="right" label="操作"
+                     class-name="operation-column"
                      :width="tableConfig.operationWidth||200">
       <template #default="{row}">
         <slot name="operationButton" :row="row" :refreshTable="refreshTableData"></slot>
@@ -93,7 +101,7 @@ const hasOperationSlot = computed(() => {
   return !!slots.operationButton;
 });
 const showOperationColumn = computed(() => {
-  return !!(
+  return (
       hasOperationSlot.value
   );
 });
@@ -158,9 +166,15 @@ watch(isSearch, () => {
   }
 })
 </script>
-<style>
+<style scoped>
 .row {
   width: 98%;
   margin: 1%;
+}
+
+/*解决“操作”列左边纵向边框不显示问题*/
+/*noinspection CssUnusedSymbol*/
+:deep(.operation-column) {
+  border-left: 1px solid var(--el-table-border-color);
 }
 </style>

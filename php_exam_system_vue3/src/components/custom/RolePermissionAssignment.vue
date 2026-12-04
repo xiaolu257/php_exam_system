@@ -103,7 +103,7 @@ const tableConfig: CustomTableConfig = {
   searchData: TableCrudFactory.createSearchOnePageData(
       'role-permission/getRolePermissionsByRole', getRequestParams),
   tableHeight: 500,
-  operationWidth: 100,
+  operationWidth: 120,
   tableColumns: [
     new TextTableColumn(80, "id", "ID", true, true, "left"),
     new TextTableColumn(300, "code", "权限标识", true, true),

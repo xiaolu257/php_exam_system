@@ -26,6 +26,13 @@
             show-overflow-tooltip
             stripe
             style="width: 98%;height: 668px; margin: 1%; border: 1px solid darkgrey;"
+            :header-cell-style="{
+              background: '#EAF1F8',
+              color: '#344054',
+              fontSize: '16px',
+              height: '48px',
+              borderBottom: '1px solid #D5DFEA',
+            }"
             @sort-change="handleSortChange"
             @selection-change="handleSelectionChange"
   >
@@ -71,11 +78,11 @@ import type {TableInstance} from "element-plus/es/components/table";
 import type {BaseTableConfig} from "@/components/public/table/tableTypes/tableTypes";
 import type {PageCallback} from "@/api/utils/baseAPI";
 import BottomPagination from "@/components/public/table/child-component/BottomPagination.vue";
-import BaseEditFormDialog from "@/components/public/dialog/BaseEditFormDialog.vue";
 import BaseTableColumns from "@/components/public/table/child-component/BaseTableColumns.vue";
 import SearchBar from "@/components/public/table/child-component/SearchBar.vue";
 import TableSummaryBar from "@/components/public/table/child-component/TableSummaryBar.vue";
 import BaseAddFormDialog from "@/components/public/dialog/BaseAddFormDialog.vue";
+import BaseEditFormDialog from "@/components/public/dialog/BaseEditFormDialog.vue";
 
 interface Props {
   tableConfig: BaseTableConfig;
