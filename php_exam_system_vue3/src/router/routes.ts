@@ -60,11 +60,6 @@ const menuRoutes = [
         component: () => import('@/view/permission/UserManagement.vue'),
     },
     {
-        name: 'UserRoleManagement',
-        path: 'UserRoleManagement',
-        component: () => import('@/view/permission/UserRoleManagement.vue'),
-    },
-    {
         path: 'MyExam',
         name: 'MyExam',
         component: () => import("@/view/exam/MyExam.vue"),
@@ -113,7 +108,7 @@ function generateRoutesFromMenus(
     traverse(menus);
 
     return routeConfigs.filter(route =>
-        route.name != null && menuCodes.has(String(route.name))
+                                   route.name != null && menuCodes.has(String(route.name))
     );
 }
 

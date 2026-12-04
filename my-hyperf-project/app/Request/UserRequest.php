@@ -9,6 +9,7 @@ use Hyperf\Validation\Request\FormRequest;
 class UserRequest extends FormRequest
 {
     public const SCENE_GET_ONE_PAGE = 'getOnePage';
+    public const SCENE_ADD = 'add';
     public const SCENE_UPDATE = 'update';
     public const SCENE_LOGIN = 'login';
     public const SCENE_REGISTER = 'register';
@@ -44,6 +45,12 @@ class UserRequest extends FormRequest
             'password' => 'required|string|min:6|max:20',
             'nickname' => 'required|string|min:2|max:20',
             'avatar'   => 'image|max:2048',
+        ],
+        self::SCENE_ADD                   => [
+            'username' => 'required|string|min:6|max:20',
+            'password' => 'required|string|min:6|max:20',
+            'nickname' => 'required|string|min:2|max:20',
+            'role_id'  => 'required|integer:strict|min:1',
         ],
         self::SCENE_GET_USER_AVATAR       => [
             'avatarUrl' => 'required|string',

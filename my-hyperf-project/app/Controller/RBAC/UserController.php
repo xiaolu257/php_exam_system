@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Controller\RBAC;
 
-use App\Annotation\AuthOnly;
+use App\Annotation\SystemPermission;
 use App\Constants\SystemConstant;
+use App\Model\Role;
 use App\Model\User;
 use App\Model\UserRole;
 use App\Request\UserRequest;
@@ -13,6 +14,7 @@ use App\Util\RequestUtil;
 use Hyperf\Database\Model\Builder;
 use Hyperf\HttpServer\Annotation\Controller;
 use Hyperf\HttpServer\Annotation\GetMapping;
+use Hyperf\HttpServer\Annotation\PostMapping;
 use Hyperf\HttpServer\Annotation\PutMapping;
 use Hyperf\HttpServer\Contract\ResponseInterface;
 use Hyperf\Validation\Annotation\Scene;
@@ -21,7 +23,7 @@ use Hyperf\Validation\Annotation\Scene;
 class UserController
 {
     #[GetMapping('')]
-    #[AuthOnly]
+    #[SystemPermission]
     #[Scene(UserRequest::SCENE_GET_ONE_PAGE)]
     public function paginate(UserRequest $request, ResponseInterface $response): \Psr\Http\Message\ResponseInterface
     {
@@ -68,8 +70,36 @@ class UserController
         ]);
     }
 
+    #[PostMapping('')]
+    #[SystemPermission]
+    #[Scene(UserRequest::SCENE_ADD)]
+    public function add(UserRequest $request, ResponseInterface $response): \Psr\Http\Message\ResponseInterface
+    {
+        $validatedData = $request->validated();
+
+        $roleId = $validatedData['role_id'];
+        //不允许新建系统白名单角色的用户
+        $roleCode = Role::query()->where('id', $roleId)
+                        ->value('code');
+        if ((in_array($roleCode, SystemConstant::SYSTEM_ROLE_CODES, true))) {
+            return $response->json(['msg' => '无权创建系统白名单角色的用户！'])->withStatus(403);
+        }
+        $user = new User();
+        $user->username = $validatedData['username'];
+        $user->password = password_hash($validatedData['password'], PASSWORD_DEFAULT);
+        $user->nickname = $validatedData['nickname'];
+        $user->save();
+
+
+        $userRole = new UserRole();
+        $userRole->user_id = $user->id;
+        $userRole->role_id = $roleId;
+        $userRole->save();
+        return $response->json(['msg' => '注册成功']);
+    }
+
     #[PutMapping('')]
-    #[AuthOnly]
+    #[SystemPermission]
     #[Scene(UserRequest::SCENE_UPDATE)]
     public function update(UserRequest $request, ResponseInterface $response): \Psr\Http\Message\ResponseInterface
     {

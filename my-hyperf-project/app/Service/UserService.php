@@ -10,7 +10,8 @@ use Hyperf\Redis\Redis;
 
 class UserService
 {
-    public function login(array $validated, string $fingerprint, ResponseInterface $response, Redis $redis): \Psr\Http\Message\ResponseInterface
+    public function login(array $validated, string $fingerprint, ResponseInterface $response,
+                          Redis $redis): \Psr\Http\Message\ResponseInterface
     {
         // 1. 检查账号锁定状态
         $username = $validated['username'];
@@ -35,8 +36,15 @@ class UserService
 
         // 5. 账号密码验证
 
-        $model = User::select(['id', 'nickname', 'password', 'role', 'status', 'avatar_url'])
-            ->where('username', '=', $username)->first();
+        $model = User::query()
+                     ->where('username', '=', $username)
+                     ->first([
+                         'id',
+                         'nickname',
+                         'password',
+                         'status',
+                         'avatar_url',
+                     ]);
 
 
         if (!$model || !password_verify($validated['password'], $model->password)) {
@@ -50,23 +58,23 @@ class UserService
             if ($newFailCount >= $maxAttempts) {
                 $redis->expire($failKey, 3600);
                 return $response->json([
-                    'msg' => '账号或密码错误次数过多，账号已锁定，请60分钟后再试',
-                    'refresh_captcha' => true
+                    'msg'             => '账号或密码错误次数过多，账号已锁定，请60分钟后再试',
+                    'refresh_captcha' => true,
                 ])->withStatus(401);
             }
 
             $remaining = $maxAttempts - $newFailCount;
             return $response->json([
-                'msg' => "账号或密码错误，登录失败，剩余尝试次数：{$remaining}",
-                'refresh_captcha' => true
+                'msg'             => "账号或密码错误，登录失败，剩余尝试次数：{$remaining}",
+                'refresh_captcha' => true,
             ])->withStatus(401);
         }
 
         // 6. 账号状态检查
         if ($model->status != 1) {
             return $response->json([
-                'msg' => '账号已被禁用，登录失败',
-                'refresh_captcha' => true
+                'msg'             => '账号已被禁用，登录失败',
+                'refresh_captcha' => true,
             ])->withStatus(403);
         }
 
@@ -79,10 +87,10 @@ class UserService
 
         UserToken::where('user_id', $model->id)->delete();
         UserToken::create([
-            'user_id' => $model->id,
-            'access_token' => $accessToken,
-            'refresh_token' => $refreshToken,
-            'expires_time' => $expiresTime,
+            'user_id'              => $model->id,
+            'access_token'         => $accessToken,
+            'refresh_token'        => $refreshToken,
+            'expires_time'         => $expiresTime,
             'refresh_expires_time' => $refreshExpiresTime,
         ]);
 
@@ -90,8 +98,8 @@ class UserService
         $redis->del($failKey);
 
         return $response->json([
-            'access_token' => $accessToken,
-            'refresh_token' => $refreshToken
+            'access_token'  => $accessToken,
+            'refresh_token' => $refreshToken,
         ]);
     }
 }

@@ -6,6 +6,7 @@ namespace App\Controller\RBAC;
 
 use App\Annotation\AuthOnly;
 use App\Annotation\SystemPermission;
+use App\Constants\SystemConstant;
 use App\Model\Role;
 use App\Model\RoleMenu;
 use App\Model\RolePermission;
@@ -29,10 +30,10 @@ class RoleController
     #[AuthOnly]
     public function rolesSelector(ResponseInterface $response): \Psr\Http\Message\ResponseInterface
     {
-        $data = Role::query()->get([
+        $data = Role::query()->whereNotIn('code', SystemConstant::SYSTEM_ROLE_CODES)->get([
             'id as value',
             Db::raw("CONCAT(code, '（', description, '）') as label"),
-        ]);;
+        ]);
         return $response->json($data->toArray());
     }
 

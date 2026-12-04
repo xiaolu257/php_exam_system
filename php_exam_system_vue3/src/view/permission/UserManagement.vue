@@ -1,5 +1,6 @@
 <template>
   <BaseTableManager
+      :add-dialog-config="addDialogConfig"
       :table-column-edit-dialog-config="editDialogConfig"
       :table-config="tableConfig"
   />
@@ -9,13 +10,16 @@
 import {ImageTableColumn, SelectTextColumn, TextTableColumn} from "@/components/public/table/tableTypes/tableTypes";
 import {FormInputConfigFactory} from "@/utils/formInputConfig";
 import {TableCrudFactory} from "@/utils/tableCrudFactory";
-import {computed} from "vue";
+import {computed, onMounted, ref} from "vue";
 import BaseTableManager from "@/components/public/table/BaseTableManager.vue";
 import {AvatarBaseURL, AvatarThumbBaseURL} from "@/utils/global";
 import {FormSelectConfigFactory} from "@/utils/formSelectConfig";
+import type {AddDialogConfig} from "@/components/public/form/formTypes";
+import {myGet} from "@/api/utils/axios";
 
 const menuCrud = TableCrudFactory.creatStandardCrud("user");
 
+const rolesSelector = ref();
 const userStatusSelector = [
   {
     label: '禁用',
@@ -26,8 +30,18 @@ const userStatusSelector = [
     value: 1
   }
 ];
+const addDialogConfig = computed<AddDialogConfig>(() => ({
+  title: "新建用户",
+  formConfig: [
+    FormInputConfigFactory.createEditableTextInput("username", "账号", 'username'),
+    FormInputConfigFactory.createEditablePasswordInput("password", "密码", 'password'),
+    FormInputConfigFactory.createEditableTextInput("nickname", "昵称", 'nickname'),
+    FormSelectConfigFactory.createCommonSingleSelect("role_id", "角色", rolesSelector.value, "请选择对应的角色"),
+  ],
+  submitAction: menuCrud.addItem
+}))
 const editDialogConfig = computed(() => ({
-  title: "修改角色",
+  title: "修改用户",
   formConfig: [
     FormInputConfigFactory.createReadOnlyTextInput("id", "ID"),
     FormSelectConfigFactory.createCommonSingleSelect("status", "状态", userStatusSelector, "status"),
@@ -57,6 +71,11 @@ const tableConfig = computed(() => ({
     new TextTableColumn(180, "updated_at", "更新时间", true, false)
   ]
 }));
+onMounted(() => {
+  myGet('role/selector').then((res) => {
+    rolesSelector.value = res;
+  });
+})
 </script>
 
 <style scoped>

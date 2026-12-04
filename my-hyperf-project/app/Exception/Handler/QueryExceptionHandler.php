@@ -21,6 +21,9 @@ class QueryExceptionHandler extends ExceptionHandler
             'INSERT' => '角色标识已存在，请勿重复添加！',
             'UPDATE' => '角色标识已被其他角色使用，请更换后重试！',
         ],
+        'users.username'            => [
+            'INSERT' => '账号已存在，请检查后重试！',
+        ],
     ];
 
     /**
@@ -72,7 +75,7 @@ class QueryExceptionHandler extends ExceptionHandler
             $messages = self::UNIQUE_INDEX_MESSAGES[$indexName] ?? [];
             // 根据索引名称获取对应的业务提示
             $message = $messages[$operation]
-                ?? '数据存在唯一性冲突，请检查后重试！';
+                ?? '数据存在唯一性冲突，请检查后重试！' . $throwable->getMessage();
 
             $statusCode = 409;
         } else {
